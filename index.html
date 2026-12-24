@@ -243,6 +243,16 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
 .hito.done .t{text-decoration:line-through;color:var(--dim)}
 .bk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .bk .btn{padding:0 6px}
+.bk.two{grid-template-columns:1fr 1fr}
+/* ---------- sincronización ---------- */
+.sdot{margin-left:8px;padding:5px 2px;background:none;border:0;font:700 10px/1 var(--fh);letter-spacing:.16em;color:var(--dim);vertical-align:middle;white-space:nowrap}
+.sdot::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor;margin-right:5px;vertical-align:1px}
+.sdot.ok{color:var(--ok)}.sdot.run{color:var(--neon2)}.sdot.warn{color:var(--warn)}.sdot.bad{color:var(--bad)}
+.lgf{display:grid;gap:8px}
+.syrow{margin-bottom:10px;min-width:0}
+.syrow b{display:block;font:600 14px var(--fm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.syrow small{display:block;font-size:12px;color:var(--dim);margin-top:3px}
+.syrow small.ok{color:var(--ok)}.syrow small.warn{color:var(--warn)}.syrow small.bad{color:var(--bad)}
 
 /* ---------- modal y avisos ---------- */
 #modal{position:fixed;inset:0;z-index:80;background:rgba(0,3,10,.82);display:grid;place-items:center;padding:20px;animation:fade .2s}
@@ -306,7 +316,7 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
 
   <header class="win">
     <div class="hdr-top">
-      <div class="brand"><span class="tag">System</span><h1>PLAN 100 DÍAS</h1></div>
+      <div class="brand"><span class="tag">System</span><button id="syncDot" class="sdot" data-tab="sys" hidden>Sync</button><h1>PLAN 100 DÍAS</h1></div>
       <div class="hunter">
         <div class="rank r-E" id="rank" title="Rango de Cazador"><b>E</b></div>
         <div class="lvl">
@@ -486,14 +496,17 @@ const clampDay=k=>k<START?START:k>END?END:k;
 const STATMAX={ventas:DAYS.reduce((s,k)=>s+50+(isFree(k)?0:20),0),creacion:2000,cuerpo:1000,mente:1000};
 
 /* ============ ESTADO ============ */
+function normDay(d){
+  const n={c:num(d.c),r:num(d.r),l:num(d.l),v:num(d.v),ag:!!d.ag,news:!!d.news,tr:!!d.tr,rd:!!d.rd,idea:String(d.idea||'').slice(0,140)};
+  if(Number.isInteger(d.book)&&d.book>=0&&d.book<BOOKS.length)n.book=d.book;
+  return n;
+}
 function blank(){return {v:1,days:{},clients:[],hitos:{},seen:{},lastBackup:null}}
 function norm(o){
   const s=blank(); if(!o||typeof o!=='object')return s;
   if(o.days&&typeof o.days==='object')for(const k of DAYS){
     const d=o.days[k]; if(!d||typeof d!=='object')continue;
-    const n={c:num(d.c),r:num(d.r),l:num(d.l),v:num(d.v),ag:!!d.ag,news:!!d.news,tr:!!d.tr,rd:!!d.rd,idea:String(d.idea||'').slice(0,140)};
-    if(Number.isInteger(d.book)&&d.book>=0&&d.book<BOOKS.length)n.book=d.book;
-    s.days[k]=n;
+    s.days[k]=normDay(d);
   }
   if(Array.isArray(o.clients))s.clients=o.clients.filter(isDate).slice(0,9);
   if(o.hitos&&typeof o.hitos==='object')for(const h of HITOS)if(o.hitos[h[0]])s.hitos[h[0]]=1;
@@ -502,11 +515,170 @@ function norm(o){
   return s;
 }
 function load(){try{return norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){return blank()}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){notify('ERROR','No se pudo guardar en este dispositivo')}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){notify('ERROR','No se pudo guardar en este dispositivo')}}
+function save(){track();persist()}
 let S=load();
 let sel=clampDay(today()), tab='quest', period='week', prev=null, lastToday=today();
 const D=()=>S.days[sel]||(S.days[sel]={});
 function bookFor(k){for(let i=IDX[k];i>=0;i--){const d=S.days[DAYS[i]];if(d&&d.book!==undefined)return d.book}return 0}
+
+/* ============ SINCRONIZACIÓN (Supabase, opcional) ============
+   Cada día, la lista de clientes y los hitos son una fila (k, v, m) por usuario.
+   m = momento del último cambio en ms. Al cruzar datos gana el m más alto de cada fila.
+   Sin sesión iniciada la app funciona igual y guarda solo en este dispositivo. */
+const SB_URL='https://yncnjgdhtyetjjhquxyc.supabase.co';
+const SB_KEY='sb_publishable_oEkxjcq9Ww4HYzlpArvn4Q_PAGKHPTA';   // clave pública (publishable): puede ir en el repo; nunca la secret
+const SYNC_ON=!!(SB_URL&&SB_KEY);
+const AKEY='system100.auth', MKEY='system100.sync';
+const SKEYS=DAYS.map(k=>'d:'+k).concat(['clients','hitos']);
+const EMPTY={clients:'[]',hitos:'{}'};
+const rdj=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const wrj=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let AU=SYNC_ON?rdj(AKEY,null):null;
+let M=rdj(MKEY,null); if(!M||typeof M.m!=='object'||!M.m)M={m:{},at:0,uid:null,p:false};
+let sy='idle', syMsg='', syBusy=false, syAgain=false, syT=null, chgSeq=0;
+let lg={email:'',pw:'',err:'',busy:false};
+const SNAP={};
+function sVal(k){
+  if(k==='clients')return S.clients.slice();
+  if(k==='hitos')return Object.assign({},S.hitos);
+  const d=S.days[k.slice(2)]; return d&&Object.keys(d).length?normDay(d):null;
+}
+const sSer=k=>JSON.stringify(sVal(k));
+const sEmpty=k=>SNAP[k]===(EMPTY[k]||'null');
+function snapAll(){for(const k of SKEYS)SNAP[k]=sSer(k)}
+function saveMeta(){wrj(MKEY,M)}
+function track(){                       // marca qué filas han cambiado desde el último guardado
+  if(!SYNC_ON)return;
+  let ch=false; const now=Date.now();
+  for(const k of SKEYS){const s=sSer(k); if(SNAP[k]!==s){SNAP[k]=s;M.m[k]=Math.max(now,(M.m[k]||0)+1);ch=true}}
+  if(ch){chgSeq++;M.p=true;saveMeta();if(AU)schedSync(1500)}
+}
+function applyRemote(k,v){
+  if(k==='clients')S.clients=Array.isArray(v)?v.filter(isDate).slice(0,9):[];
+  else if(k==='hitos'){S.hitos={};if(v&&typeof v==='object')for(const h of HITOS)if(v[h[0]])S.hitos[h[0]]=1}
+  else{const d=k.slice(2);if(v&&typeof v==='object'&&!Array.isArray(v))S.days[d]=normDay(v);else delete S.days[d]}
+}
+function setSy(st,msg){sy=st;syMsg=msg||'';updDot();drawSync()}
+function syInfo(){
+  if(!AU)return ['warn','Sin sesión en este dispositivo'];
+  if(sy==='run')return ['run','Sincronizando…'];
+  if(sy==='off')return ['warn','Sin conexión · los cambios se suben al volver'];
+  if(sy==='err')return ['bad',syMsg+' · se reintenta solo'];
+  const d=M.at?new Date(M.at):null, hm=d?String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):'';
+  if(M.p)return ['warn','Cambios pendientes de subir'];
+  if(!d)return ['warn','Pendiente de la primera sincronización'];
+  return ['ok','Sincronizado · '+(iso(d)===iso(new Date())?hm:dlabel(iso(d))+' '+hm)];
+}
+function updDot(){
+  const el=$('syncDot'); if(!el||!SYNC_ON)return;
+  const i=syInfo(); el.hidden=false; el.className='sdot '+i[0]; el.textContent=AU?'Sync':'Sync off'; el.title=i[1];
+}
+function syncHTML(){
+  if(!AU)return '<form id="lgForm" class="lgf">'
+    +'<input id="lgEmail" class="txt" type="email" name="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Email" aria-label="Email" enterkeyhint="next">'
+    +'<input id="lgPw" class="txt" type="password" name="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña" enterkeyhint="go">'
+    +'<button class="btn pri" type="submit"'+(lg.busy?' disabled':'')+'>'+(lg.busy?'Entrando…':'Iniciar sesión')+'</button></form>'
+    +(lg.err?'<div class="hint">'+esc(lg.err)+'</div>':'')
+    +'<div class="note">Inicia sesión en cada dispositivo para que compartan los mismos datos. Sin sesión la app funciona igual, pero guarda solo aquí.</div>';
+  const i=syInfo();
+  return '<div class="syrow"><b>'+esc(AU.email||'Sesión iniciada')+'</b><small class="'+i[0]+'">'+esc(i[1])+'</small></div>'
+    +'<div class="bk two"><button class="btn pri" data-act="sync"'+(sy==='run'?' disabled':'')+'>Sincronizar ahora</button><button class="btn" data-act="logout">Cerrar sesión</button></div>'
+    +'<div class="note">Los cambios se suben solos a los pocos segundos y se descargan al abrir la app. Si editas el mismo día en dos dispositivos, gana el último cambio de ese día.</div>';
+}
+function drawSync(){
+  const el=$('syncBox'); if(!el)return;
+  el.innerHTML=syncHTML();
+  if(!AU){$('lgEmail').value=lg.email;$('lgPw').value=lg.pw}
+}
+function authErr(status,code){const e=new Error('auth');e.status=status;e.code=code;e.auth=[400,401,403].includes(status);return e}
+async function authCall(grant,body){
+  const r=await fetch(SB_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  let j=null; try{j=await r.json()}catch(e){}
+  if(!r.ok||!j||!j.access_token)throw authErr(r.status,j&&(j.error_code||j.error));
+  return j;
+}
+function setAuth(j,email){
+  AU={at:j.access_token,rt:j.refresh_token,exp:Math.floor(Date.now()/1000)+(+j.expires_in||3600),
+      uid:(j.user&&j.user.id)||(AU&&AU.uid)||null,email:(j.user&&j.user.email)||email||(AU&&AU.email)||''};
+  wrj(AKEY,AU);
+}
+function dropAuth(){AU=null;try{localStorage.removeItem(AKEY)}catch(e){}}
+async function ensureToken(force){
+  if(!AU)throw authErr(401);
+  const st=rdj(AKEY,null); if(st&&st.rt&&st.rt!==AU.rt&&st.uid===AU.uid){AU=st;force=false}   // otra pestaña ya lo renovó
+  if(!force&&AU.exp-90>Date.now()/1000)return;
+  try{setAuth(await authCall('refresh_token',{refresh_token:AU.rt}))}
+  catch(e){if(e.auth)dropAuth();throw e}
+}
+async function api(path,opt,retried){
+  await ensureToken();
+  const r=await fetch(SB_URL+path,Object.assign({},opt,{headers:Object.assign({apikey:SB_KEY,Authorization:'Bearer '+AU.at,'Content-Type':'application/json'},opt&&opt.headers)}));
+  if(r.status===401&&!retried){await ensureToken(true);return api(path,opt,true)}
+  if(!r.ok){const e=new Error('http');e.status=r.status;throw e}
+  return r;
+}
+function schedSync(ms){clearTimeout(syT);syT=setTimeout(syncNow,ms)}
+async function syncNow(){
+  if(!SYNC_ON||!AU)return;
+  if(syBusy){syAgain=true;return}
+  clearTimeout(syT);syT=null;
+  if(navigator.onLine===false){setSy('off');return}
+  syBusy=true; const seq=chgSeq; setSy('run');
+  try{
+    const rows=await (await api('/rest/v1/plan_items?select=k,v,m')).json();
+    const rem={}; let ch=false;
+    for(const x of rows){                 // 1) lo remoto más nuevo entra aquí
+      if(!(x.k in SNAP))continue;
+      rem[x.k]=+x.m||0;
+      if(rem[x.k]>(M.m[x.k]||0)){applyRemote(x.k,x.v);M.m[x.k]=rem[x.k];SNAP[x.k]=sSer(x.k);ch=true}
+    }
+    if(ch){persist();saveMeta();prev=null;checkPenalty(refresh())}
+    const up=[], now=Date.now();
+    for(const k of SKEYS){                // 2) lo local más nuevo (o que aún no existe allí) sube
+      let lm=M.m[k]||0; const has=rem[k]!==undefined;
+      if(!lm&&!has&&!sEmpty(k))lm=M.m[k]=now;
+      if(lm&&(!has||lm>rem[k]))up.push({user_id:AU.uid,k,v:sVal(k),m:lm});
+    }
+    if(up.length)await api('/rest/v1/plan_items?on_conflict=user_id,k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(up)});
+    M.at=Date.now(); if(seq===chgSeq)M.p=false; saveMeta(); setSy('ok');
+  }catch(e){
+    if(!AU){setSy('idle');notify('Sesión caducada','Vuelve a iniciar sesión en Sistema')}
+    else if(e&&e.status)setSy('err','Error '+e.status);
+    else setSy('off');
+  }finally{
+    syBusy=false;
+    if(syAgain){syAgain=false;schedSync(300)}
+  }
+}
+async function doLogin(){
+  if(lg.busy)return;
+  const email=lg.email.trim();
+  if(!email||!lg.pw){lg.err='Escribe el email y la contraseña.';drawSync();return}
+  lg.busy=true;lg.err='';drawSync();
+  try{
+    const j=await authCall('password',{email,password:lg.pw});
+    AU=null; setAuth(j,email);
+    if(M.uid!==AU.uid)M={m:{},at:0,uid:AU.uid,p:false};   // primer inicio en este dispositivo: manda lo que ya hay en la nube
+    saveMeta();
+    lg={email:'',pw:'',err:'',busy:false};
+    notify('Sesión iniciada','Sincronizando datos…');
+    refresh(); syncNow();
+  }catch(e){
+    lg.busy=false;
+    lg.err=e.code==='email_not_confirmed'?'Ese usuario tiene el email sin confirmar en Supabase.':e.auth?'Email o contraseña incorrectos.':e.status?'Error '+e.status+' al iniciar sesión.':'Sin conexión. Inténtalo de nuevo.';
+    drawSync();
+  }
+}
+async function doLogout(){
+  if(!AU)return;
+  try{await syncNow()}catch(e){}
+  const t=AU&&AU.at; dropAuth(); sy='idle';
+  if(t)fetch(SB_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}).catch(()=>{});
+  notify('Sesión cerrada','Los datos siguen en este dispositivo');
+  refresh();
+}
+snapAll();
 
 /* ============ CÁLCULO ============ */
 function info(k,t){
@@ -715,13 +887,18 @@ function renderSys(A){
   h+='<div><div class="win"><div class="win-h"><span class="tag">Hitos puntuales</span><span class="sub">'+nd+' / '+HITOS.length+'</span></div>';
   for(const x of HITOS)h+='<button class="hito'+(S.hitos[x[0]]?' done':'')+'" data-hito="'+x[0]+'"><span class="chk"></span><span class="t">'+esc(x[1])+'<small>'+x[2]+'</small></span></button>';
   h+='</div>';
-  const real=iso(new Date()), has=Object.keys(S.days).length>0;
+  const real=iso(new Date()), has=Object.keys(S.days).length>0, cloud=SYNC_ON&&!!AU;
+  if(SYNC_ON)h+='<div class="win"><div class="win-h"><span class="tag">Sincronización</span><span class="sub">'+(AU?'Mac + iPhone':'Sin sesión')+'</span></div><div id="syncBox"></div></div>';
   const bd=S.lastBackup?diff(S.lastBackup,real):null;
   h+='<div class="win"><div class="win-h"><span class="tag">Backup</span><span class="sub">'+(bd===null?'Sin copias todavía':bd<=0?'Última copia: hoy':'Última copia: hace '+bd+(bd===1?' día':' días'))+'</span></div>'
     +'<div class="bk"><button class="btn" data-act="csv">Exportar CSV</button><button class="btn pri" data-act="json">Exportar JSON</button><button class="btn" data-act="imp">Importar JSON</button></div>'
-    +(has&&bd===null?'<div class="hint">Aún no has hecho ninguna copia. Los datos solo viven en este dispositivo.</div>':bd>7?'<div class="hint">Llevas más de una semana sin copia. Los datos solo viven en este dispositivo.</div>':'')
-    +'<div class="note">Los datos se guardan solo en este dispositivo y navegador: el móvil y el ordenador no se sincronizan. Para pasarlos de uno a otro, exporta el JSON aquí e impórtalo allí.<br>iPhone: Safari → Compartir → «Añadir a pantalla de inicio».</div></div></div></div>';
+    +(cloud?'':has&&bd===null?'<div class="hint">Aún no has hecho ninguna copia. Los datos solo viven en este dispositivo.</div>':bd>7?'<div class="hint">Llevas más de una semana sin copia. Los datos solo viven en este dispositivo.</div>':'')
+    +'<div class="note">'+(cloud?'Con la sesión iniciada los datos se guardan también en la nube y se comparten entre tus dispositivos. El JSON sigue siendo tu copia de seguridad.'
+      :SYNC_ON?'Sin sesión iniciada los datos se guardan solo en este dispositivo y navegador.'
+      :'Los datos se guardan solo en este dispositivo y navegador: el móvil y el ordenador no se sincronizan. Para pasarlos de uno a otro, exporta el JSON aquí e impórtalo allí.')
+    +'<br>iPhone: Safari → Compartir → «Añadir a pantalla de inicio».</div></div></div></div>';
   $('tab-sys').innerHTML=h;
+  drawSync();
 }
 
 /* ============ MODAL + AVISOS ============ */
@@ -763,7 +940,7 @@ function refresh(){
   const A=agg();
   updHeader(A); updQuest(A); renderSide(A);
   if(tab==='cal')renderCal(A); else if(tab==='stats')renderStats(A); else if(tab==='sys')renderSys(A);
-  detect(A);
+  detect(A); updDot();
   return A;
 }
 function commit(){save();refresh()}
@@ -806,7 +983,7 @@ function importFile(file){
     let o=null; try{o=JSON.parse(r.result)}catch(e){}
     if(!o||typeof o!=='object'||!o.days||typeof o.days!=='object'){modal({kind:'bad',tag:'Error',title:'Archivo no válido',html:'Ese archivo no es un backup JSON de SYSTEM · PLAN 100 DÍAS.',buttons:[{label:'Cerrar',pri:true}]});return}
     const n=norm(o);
-    modal({title:'Importar backup',html:'Se van a <b>reemplazar todos los datos de este dispositivo</b> por los del archivo: días con datos: '+Object.keys(n.days).length+' · clientes cerrados: '+n.clients.length+'. No se puede deshacer.',
+    modal({title:'Importar backup',html:'Se van a <b>reemplazar todos los datos de este dispositivo'+(SYNC_ON&&AU?' y de la nube (también en tus otros dispositivos)':'')+'</b> por los del archivo: días con datos: '+Object.keys(n.days).length+' · clientes cerrados: '+n.clients.length+'. No se puede deshacer.',
       buttons:[{label:'Cancelar'},{label:'Reemplazar',pri:true,fn:()=>{S=n;save();prev=null;const A=refresh();notify('Backup importado','Datos restaurados');checkPenalty(A)}}]});
   };
   r.readAsText(file);
@@ -836,6 +1013,8 @@ document.addEventListener('click',async e=>{
     case 'json':{const ok=await deliver('system100-backup-'+iso(new Date())+'.json',JSON.stringify(Object.assign({app:'system100',exported:new Date().toISOString()},S),null,1),'application/json');
       if(ok){S.lastBackup=iso(new Date());commit()}break}
     case 'imp':$('impFile').value='';$('impFile').click();break;
+    case 'sync':syncNow();break;
+    case 'logout':doLogout();break;
   }
 });
 document.addEventListener('input',e=>{
@@ -844,7 +1023,12 @@ document.addEventListener('input',e=>{
   else if(t.id==='rInp'){D().r=num(t.value);commit()}
   else if(t.id==='lInp'){D().l=num(t.value);commit()}
   else if(t.id==='idea'){D().idea=t.value.slice(0,140);commit()}
+  else if(t.id==='lgEmail')lg.email=t.value;
+  else if(t.id==='lgPw')lg.pw=t.value;
 });
+document.addEventListener('submit',e=>{if(e.target.id==='lgForm'){e.preventDefault();doLogin()}});
+window.addEventListener('online',()=>syncNow());
+setInterval(()=>{if(AU&&!document.hidden)syncNow()},30000);
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='book'){D().book=+t.value;commit()}
@@ -853,18 +1037,20 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('focusin',e=>{if(e.target.matches('input[type=number]'))e.target.select()});
 document.addEventListener('focusout',e=>{if(e.target.matches('input[type=number]'))setTimeout(refresh,0)});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.target.blur()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')&&!e.target.closest('#lgForm'))e.target.blur()});
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden)return;
+  if(document.hidden){if(syT)syncNow();return}
   const t=today();
   if(t!==lastToday){if(sel===clampDay(lastToday))sel=clampDay(t);lastToday=t;prev=null}
   checkPenalty(refresh());
+  syncNow();
 });
 let rz; window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(tab==='stats')refresh()},150)});
 
 /* ============ ARRANQUE ============ */
 $('book').innerHTML=BOOKS.map((b,i)=>'<option value="'+i+'">'+(i+1)+'. '+esc(b)+'</option>').join('');
 checkPenalty(refresh());
+syncNow();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
