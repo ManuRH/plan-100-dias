@@ -1,31 +1,63 @@
 # Pendientes · SYSTEM · PLAN 100 DÍAS
 
 Lista de lo que **no** está montado, para retomarlo si el sistema funciona y se amplía a otros
-roadmaps. Decidido el 25/12/2026: antes del 2 de enero solo se montan el castigo y la
-recompensa diaria; todo lo demás espera aquí.
+roadmaps. Decidido el 25/12/2026: antes del 2 de enero solo se montan el castigo (hecho) y la
+recompensa diaria (sin decidir); todo lo demás espera aquí.
 
 Regla para sacar algo de esta lista: tiene que hacer que se produzca más, no solo que la app
 se parezca más a la serie.
 
 ## Montado (para saber de dónde se parte)
 
-- Misión diaria con 7 checks (100 contactos, agencia, vídeo IA, IA News, entreno, 10.000 pasos,
+- Misión diaria con 7 checks (100 contactos, agencia, vídeo IA, IA News, CrossFit, 10.000 pasos,
   lectura) y XP, niveles, 4 estadísticas automáticas (Ventas, Creación,
   Cuerpo, Mente), rangos E–S por resultados reales, 2 jefes (clientes) y el Challenge de 30 días.
 - Sincronización entre dispositivos con Supabase.
-- Castigo actual: solo un aviso y el día en rojo, sin consecuencia.
 - Recompensa actual: solo XP, que no desbloquea nada.
 
-## En decisión (se montan antes del 2 de enero, cuando se elija el diseño)
+### Castigo (decidido y montado el 25/12/2026)
 
-Regla: los castigos y los premios se deciden juntos antes de programarlos.
+- **Penaliza:** 100 contactos, clientes actuales, vídeo IA, 10.000 pasos, lectura y la cuota de
+  CrossFit. IA News es fallo pequeño: solo se pierde su XP.
+- **Penalización física por objetivo fallado**, sumadas si fallan varios:
+  contactos → 100 burpees · vídeo → 100 sentadillas por vídeo que falte (200 si faltan los dos) ·
+  pasos → 5 km corriendo · lectura → 10 planchas de 1 minuto · clientes → 100 flexiones ·
+  CrossFit → 100 burpees si el domingo la semana cierra con menos de 3 sesiones.
+- **Bloqueo:** al día siguiente la app se pone en rojo y no deja hacer nada hasta marcar cada
+  penalización como cumplida. Si pasan varios días sin abrirla, salen todas juntas.
+- **Deuda:** solo de contactos y de vídeos. Lo que falta se acumula, no caduca y no tiene tope.
+  Lo hecho paga primero la deuda más antigua y después lo del día, así que el día solo se cumple
+  al llegar a deuda + meta (con 100 de deuda, hoy tocan 200). Cumplir la penalización no la borra.
+  Mientras haya deuda sin cerrar, cada día vuelve a tener su penalización.
+- **CrossFit:** cuota mínima de 3 sesiones por semana, de lunes a domingo. No falla cada día sin
+  CrossFit. Kite, surf y otros deportes no cuentan. +10 XP por sesión, como antes.
+- **Victoria:** al firmar el segundo cliente el reto está superado: desde ese día los días no
+  fallan ni generan deuda y la deuda que hubiera desaparece.
 
-- **Castigo por día fallado.** Opciones sobre la mesa: deuda de contactos acumulable,
-  penalización fija al día siguiente, bloqueo de premios hasta saldar, o consecuencia real
-  escrita a mano.
-- **Recompensa diaria.** Opciones sobre la mesa: caja al azar con premios reales de una lista
-  propia, premio fijo escrito cada mañana, monedas canjeables por premios mayores, o premio
-  dentro del juego.
+Decisiones de implementación que tomó Claude y Manuel puede cambiar:
+
+- El día de la firma del segundo cliente tampoco falla (no solo los posteriores).
+- El rango S pasa a ser «reto superado: 2 clientes dentro de los 100 días». Antes pedía además
+  90 días con 100 contactos, imposible si la prospección baja a cero al ganar.
+- Pagar deuda no da XP atrasado: el XP de contactos y de vídeo solo se gana el día en que se
+  llega a deuda + meta.
+- El fin de semana del 2–3 de enero no tiene cuota de CrossFit (la semana no es completa).
+- El bloqueo tiene un botón «Corregir día» para apuntar algo hecho y no registrado. Es la única
+  salida sin cumplir la penalización y depende de la honestidad de quien la usa.
+- En el mapa, el rojo sigue significando «cerrado sin los contactos que tocaban»; los demás
+  fallos se ven en la penalización del día, no en el color.
+- Un dispositivo sin sesión y sin datos no se bloquea, para no castigar por datos que no tiene.
+- Hoy se ve un aviso con lo que tocaría mañana si el día cerrara tal como está.
+
+## En decisión
+
+Regla: los premios se deciden juntos antes de programarlos.
+
+- **Recompensa diaria (sin decidir, sin montar).** Opciones sobre la mesa: caja al azar con
+  premios reales de una lista propia, premio fijo escrito cada mañana, monedas canjeables por
+  premios mayores, o premio dentro del juego. Falta decidir también qué da derecho al premio
+  (solo los 100 contactos o todos los objetivos) y la lista de premios. Perder el premio no es
+  un castigo: la penalización va aparte.
 
 ## Pendiente, mecánicas de la serie sin montar
 
@@ -43,6 +75,9 @@ Regla: los castigos y los premios se deciden juntos antes de programarlos.
 
 ## Pendiente, ampliación a otros roadmaps
 
+- Este plan de 100 días es la prueba. Si se supera (dos clientes firmados), el siguiente paso es
+  un título o cambio de clase por haberlo pasado y rehacer la app para el roadmap de vida.
+
 - Hoy las fechas, los hitos y la misión diaria están escritos dentro del código para un solo plan
   (2 ene – 11 abr 2027). Para usarlo con otros roadmaps hay que sacar eso a una configuración:
   nombre del plan, fechas, misión diaria, checks, hitos y condiciones de rango.
@@ -53,6 +88,8 @@ Regla: los castigos y los premios se deciden juntos antes de programarlos.
 - Marcar algo en el iPhone y verlo en el Mac (el sentido contrario sí está comprobado).
 - Uso sin conexión en el iPhone.
 - La barra inferior corregida, vista en el iPhone.
+- La pantalla de bloqueo y el check de pasos vistos en el iPhone (probados solo en el ordenador).
+- El bloqueo con sesión iniciada: espera a la primera descarga de datos antes de bloquear.
 
 ## Referencia
 

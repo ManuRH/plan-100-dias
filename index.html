@@ -275,6 +275,44 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
 .toast.out{opacity:0;transform:translateY(-8px);transition:all .3s}
 @keyframes tin{from{opacity:0;transform:translateY(-14px)}}
 
+/* ---------- deuda y zona de penalización ---------- */
+.debt{margin-top:12px;padding:10px 12px;border:1px solid var(--bad);background:rgba(255,59,92,.12);display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 0 16px rgba(255,59,92,.28)}
+.debt .t{font:700 13px/1.25 var(--fh);letter-spacing:.14em;color:#ffd0d8;text-transform:uppercase}
+.debt .t small{display:block;font:400 12px/1.3 system-ui,-apple-system,sans-serif;letter-spacing:0;text-transform:none;color:#ffb3c0;margin-top:3px}
+.debt .n{font:700 15px/1.3 var(--fm);color:#fff;text-align:right;white-space:nowrap}
+.alert .btn{display:block;width:100%;margin-top:8px;border-color:var(--bad);background:rgba(255,59,92,.2)}
+.alert.won{border-color:var(--ok);background:rgba(53,242,163,.1);color:#c9ffe9}
+.alert.won b{color:var(--ok)}
+.q-pre{margin-top:10px;font-size:12px;line-height:1.4;color:var(--warn)}
+#lock{position:fixed;inset:0;z-index:65;overflow-y:auto;overscroll-behavior:contain;
+  background:radial-gradient(900px 480px at 50% -10%,rgba(255,59,92,.3),transparent 62%),#12030a;
+  padding:calc(env(safe-area-inset-top,0px) + 16px) calc(env(safe-area-inset-right,0px) + 14px) calc(env(safe-area-inset-bottom,0px) + 24px) calc(env(safe-area-inset-left,0px) + 14px)}
+.lk{max-width:520px;margin:0 auto}
+.lkw{margin:0;border-color:var(--bad);background:rgba(34,6,14,.96);box-shadow:0 0 40px rgba(255,59,92,.4),0 0 60px rgba(255,59,92,.12) inset}
+.lkw::before,.lkw::after{border-color:var(--bad);filter:drop-shadow(0 0 4px var(--bad))}
+.lkw .tag,.lkw h2{color:var(--bad);text-shadow:0 0 12px rgba(255,59,92,.6)}
+.lkw .win-h{border-color:rgba(255,59,92,.4)}
+.lkw .win-h .sub{color:#ffb3c0}
+.lkw h2{font:700 22px/1.15 var(--fh);letter-spacing:.14em;margin:0 0 8px;text-transform:uppercase}
+.lkw p{margin:0;font-size:14px;color:#ffd0d8}
+.lk-day{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,59,92,.35)}
+.lk-dh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;font:700 13px/1.2 var(--fh);letter-spacing:.14em;text-transform:uppercase;color:#ffd0d8}
+.lk-fix{flex:none;min-height:40px;padding:0 10px;border:1px solid rgba(255,59,92,.6);background:none;font:700 11px/1 var(--fh);letter-spacing:.1em;text-transform:uppercase;color:#ffb3c0}
+.lk-fix:active{background:rgba(255,59,92,.2)}
+.pen{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:9px 12px;margin-bottom:8px;border:1px solid var(--bad);background:rgba(255,59,92,.1);text-align:left}
+.pen:active{background:rgba(255,59,92,.26)}
+.pen .chk{border-color:var(--bad);box-shadow:0 0 8px rgba(255,59,92,.4) inset}
+.pen .pt{flex:1;min-width:0;font:700 17px/1.2 var(--fh);letter-spacing:.06em;text-transform:uppercase;color:#fff}
+.pen .pt small{display:block;font:400 12px/1.3 system-ui,-apple-system,sans-serif;letter-spacing:0;text-transform:none;color:#ffb3c0;margin-top:3px}
+.pen.done{border-color:rgba(53,242,163,.5);background:rgba(8,44,40,.4)}
+.pen.done .chk{border-color:var(--ok);background:rgba(53,242,163,.16);box-shadow:none}
+.pen.done .chk::after{border-color:var(--ok)}
+.pen.done .pt{text-decoration:line-through;color:#9fe8cb}
+.pen.done .pt small{color:#7fbfa6}
+.lk-debt{margin-top:14px;padding:10px 12px;border:1px dashed rgba(255,59,92,.6);font-size:13px;color:#ffd0d8}
+.lk-debt b{display:block;font:700 12px var(--fh);letter-spacing:.16em;text-transform:uppercase;color:var(--bad);margin-bottom:3px}
+.lkw .note{color:#c98a96}
+
 /* ---------- escritorio ---------- */
 @media (min-width:900px){
   .app{padding:24px 20px 40px}
@@ -312,7 +350,7 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" id="app">
 
   <header class="win">
     <div class="hdr-top">
@@ -338,6 +376,11 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
     <div class="chb" id="chBanner" hidden>
       <div class="t">Challenge 30 días · 12h/día · 0 días libres</div>
       <div class="n"><span id="chN">0</span> / 30<small><span id="chDone">0</span> completados</small></div>
+    </div>
+
+    <div class="debt" id="debtBanner" hidden>
+      <div class="t">Deuda pendiente<small>Se paga antes que lo del día. No caduca.</small></div>
+      <div class="n" id="debtN"></div>
     </div>
 
     <div class="kpis">
@@ -377,16 +420,16 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
         <div id="qAlert"></div>
 
         <div class="q q-main" id="q-contacts">
-          <div class="q-head"><span class="chk"></span><span class="q-title">100 contactos hechos</span><span class="xp">+50 XP</span></div>
+          <div class="q-head"><span class="chk"></span><span class="q-title">100 contactos hechos<small id="cSub" hidden></small></span><span class="xp">+50 XP</span></div>
           <div class="q-extra">
-            <div class="counter"><input id="cInp" type="number" inputmode="numeric" min="0" max="9999" aria-label="Contactos hechos"><span>/ 100</span></div>
+            <div class="counter"><input id="cInp" type="number" inputmode="numeric" min="0" max="9999" aria-label="Contactos hechos"><span id="cGoal">/ 100</span></div>
             <div class="bar"><i id="cBar"></i></div>
             <div class="adds">
               <button class="btn" data-add="-1">−1</button>
               <button class="btn" data-add="1">+1</button>
               <button class="btn" data-add="10">+10</button>
               <button class="btn" data-add="25">+25</button>
-              <button class="btn pri" data-act="c100">Completar 100</button>
+              <button class="btn pri" data-act="c100" id="bC100">Completar 100</button>
             </div>
             <div class="fields">
               <div class="field"><label for="rInp">Respuestas</label>
@@ -415,7 +458,7 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
         </div>
 
         <div class="q" id="q-train">
-          <button class="q-head" data-tg="tr"><span class="chk"></span><span class="q-title">Entreno<small>CrossFit / surf / deporte</small></span><span class="xp">+10 XP</span></button>
+          <button class="q-head" data-tg="tr"><span class="chk"></span><span class="q-title">CrossFit<small id="trSub">Mínimo 3 sesiones por semana</small></span><span class="xp">+10 XP</span></button>
         </div>
 
         <div class="q" id="q-steps">
@@ -434,6 +477,7 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
         </div>
 
         <div class="q-foot"><span>Checks <b id="qDone">0/7</b></span><span>XP del día <b id="qXp">0</b></span></div>
+        <div class="q-pre" id="qPre" hidden></div>
       </div>
 
       <div id="side"></div>
@@ -449,6 +493,7 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
 </div>
 
 <input type="file" id="impFile" accept=".json,application/json" hidden>
+<div id="lock" hidden></div>
 <div id="modal" hidden></div>
 <div id="toasts"></div>
 
@@ -469,7 +514,10 @@ const HITOS=[
   ['seo','Evento presencial fin Curso SEO','4 feb'],
   ['challenge','Completar Challenge 30 días · 12 h/día','6 feb – 7 mar']
 ];
-const HAB=[['contacts','100 contactos'],['agency','Clientes / Curso SEO'],['video','Vídeo IA'],['news','IA News'],['train','Entreno'],['steps','10.000 pasos'],['read','Lectura + idea']];
+const HAB=[['contacts','100 contactos'],['agency','Clientes / Curso SEO'],['video','Vídeo IA'],['news','IA News'],['train','CrossFit'],['steps','10.000 pasos'],['read','Lectura + idea']];
+// Penalización física por objetivo fallado (c contactos, v vídeo, p pasos, r lectura, a clientes, x cuota de CrossFit)
+const PEN={c:'100 burpees',p:'5 km corriendo',r:'10 planchas de 1 minuto',a:'100 flexiones',x:'100 burpees'};
+const CF_MIN=3;                                   // sesiones de CrossFit por semana (lunes a domingo)
 const KEY='system100.v1';
 const WD=['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'], MO=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const RANKS=['E','D','C','B','A','S'];
@@ -503,6 +551,7 @@ const STATMAX={ventas:DAYS.reduce((s,k)=>s+50+(isFree(k)?0:20),0),creacion:2000,
 function normDay(d){
   const n={c:num(d.c),r:num(d.r),l:num(d.l),v:num(d.v),ag:!!d.ag,news:!!d.news,tr:!!d.tr,rd:!!d.rd,idea:String(d.idea||'').slice(0,140)};
   if(d.ps)n.ps=true;
+  if(typeof d.pn==='string'){const p=d.pn.replace(/[^cvprax]/g,'').slice(0,12);if(p)n.pn=p}   // penalizaciones ya cumplidas de ese día
   if(Number.isInteger(d.book)&&d.book>=0&&d.book<BOOKS.length)n.book=d.book;
   return n;
 }
@@ -524,6 +573,7 @@ function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){noti
 function save(){track();persist()}
 let S=load();
 let sel=clampDay(today()), tab='quest', period='week', prev=null, lastToday=today();
+let LA=null, fix=false, lockCache=null;   // último cálculo · modo «corregir un día cerrado» · HTML del bloqueo
 const D=()=>S.days[sel]||(S.days[sel]={});
 function bookFor(k){for(let i=IDX[k];i>=0;i--){const d=S.days[DAYS[i]];if(d&&d.book!==undefined)return d.book}return 0}
 
@@ -543,6 +593,7 @@ let AU=SYNC_ON?rdj(AKEY,null):null;
 let M=rdj(MKEY,null); if(!M||typeof M.m!=='object'||!M.m)M={m:{},at:0,uid:null,p:false};
 let sy='idle', syMsg='', syBusy=false, syAgain=false, syT=null, chgSeq=0;
 let lg={email:'',pw:'',err:'',busy:false};
+let syFirst=SYNC_ON&&!!AU&&navigator.onLine!==false;   // hasta la primera descarga no se bloquea: puede faltar lo apuntado en otro dispositivo
 const SNAP={};
 function sVal(k){
   if(k==='clients')return S.clients.slice();
@@ -638,7 +689,7 @@ async function syncNow(){
       rem[x.k]=+x.m||0;
       if(rem[x.k]>(M.m[x.k]||0)){applyRemote(x.k,x.v);M.m[x.k]=rem[x.k];SNAP[x.k]=sSer(x.k);ch=true}
     }
-    if(ch){persist();saveMeta();prev=null;checkPenalty(refresh())}
+    if(ch){persist();saveMeta();prev=null;refresh()}
     const up=[], now=Date.now();
     for(const k of SKEYS){                // 2) lo local más nuevo (o que aún no existe allí) sube
       let lm=M.m[k]||0; const has=rem[k]!==undefined;
@@ -686,10 +737,20 @@ async function doLogout(){
 snapAll();
 
 /* ============ CÁLCULO ============ */
-function info(k,t){
+const monOf=k=>addDays(k,-((pd(k).getDay()+6)%7));
+function cfWeek(k){                     // sesiones de CrossFit de la semana de k; la cuota solo aplica a semanas completas del plan
+  const mon=monOf(k); let n=0;
+  for(let j=0;j<7;j++){const d=S.days[addDays(mon,j)];if(d&&d.tr)n++}
+  return {mon,n,quota:mon>=START&&addDays(mon,6)<=END};
+}
+/* dc, dv = deuda de contactos y de vídeos con la que empieza el día. Lo hecho paga primero la deuda
+   más antigua y después lo del día, así que el día se cumple al llegar a deuda + meta.
+   won = el 2.º cliente ya está firmado: el día no puede fallar ni genera deuda. */
+function info(k,t,dc,dv,won){
   const d=S.days[k]||{}, free=isFree(k), goal=vGoal(k);
   const c=d.c||0,r=d.r||0,l=d.l||0,v=d.v||0;
-  const ck={contacts:c>=100,agency:free?null:!!d.ag,video:v>=goal,news:!!d.news,train:!!d.tr,steps:!!d.ps,read:!!d.rd&&!!(d.idea||'').trim()};
+  const tc=100+dc, tv=goal+dv;
+  const ck={contacts:c>=tc,agency:free?null:!!d.ag,video:v>=tv,news:!!d.news,train:d.tr?true:null,steps:!!d.ps,read:!!d.rd&&!!(d.idea||'').trim()};
   let done=0,total=0; for(const x in ck){if(ck[x]===null)continue;total++;if(ck[x])done++}
   const st={ventas:(ck.contacts?50:0)+(ck.agency?20:0),creacion:ck.video?20:0,cuerpo:(ck.train?10:0)+(ck.steps?10:0),mente:ck.read?10:0};
   const xp=st.ventas+st.creacion+st.cuerpo+st.mente+(ck.news?5:0);
@@ -698,8 +759,17 @@ function info(k,t){
   let status;
   if(k>t)status=green?'ok':any?'part':'fut';
   else if(k===t)status=green?'ok':any?'part':'now';
-  else status=!ck.contacts?'fail':green?'ok':'part';
-  return {k,d,c,r,l,v,goal,free,ck,done,total,st,xp,green,any,status};
+  else status=won?(green?'ok':any?'part':'fut'):!ck.contacts?'fail':green?'ok':'part';
+  const pen=[];                         // [código, penalización, motivo]; IA News no penaliza
+  if(!won){
+    if(!ck.contacts)pen.push(['c',PEN.c,'100 contactos · hechos '+c+' de '+tc]);
+    if(!ck.video)pen.push(['v',(100*Math.min(goal,tv-v))+' sentadillas','Vídeo IA · publicados '+v+' de '+tv]);
+    if(!ck.steps)pen.push(['p',PEN.p,'10.000 pasos sin completar']);
+    if(!ck.read)pen.push(['r',PEN.r,'Lectura de 1 h + idea aplicada sin completar']);
+    if(ck.agency===false)pen.push(['a',PEN.a,agLabel(k)+' sin completar']);
+  }
+  return {k,d,c,r,l,v,goal,free,ck,done,total,st,xp,green,any,status,won,dc,dv,tc,tv,pen,items:[],
+    oweC:won?0:Math.max(0,tc-c),oweV:won?0:Math.max(0,tv-v)};
 }
 function level(xp){let L=1,need=100,acc=0;while(xp>=acc+need){acc+=need;L++;need=100+20*(L-1)}return {L,cur:xp-acc,need}}
 function rankReqs(A){return [
@@ -708,16 +778,32 @@ function rankReqs(A){return [
   ['C','Cliente nuevo #1 cerrado',A.clients>=1,Math.min(A.clients,1)+' / 1'],
   ['B','Challenge 30 días completado (≥ 90 %)',A.chDone>=CH_WIN,A.chDone+' / '+CH_WIN+' días'],
   ['A','Cliente nuevo #2 cerrado',A.clients>=2,Math.min(A.clients,2)+' / 2'],
-  ['S','100 días completados + 2 clientes',A.clients>=2&&A.today>=END&&A.d100>=90,A.d100+' / 90 días con 100 contactos · '+Math.min(A.clients,2)+' / 2 clientes']
+  ['S','Reto superado · 2 clientes nuevos dentro de los 100 días',A.clients>=2,Math.min(A.clients,2)+' / 2 clientes']
 ]}
 function agg(){
-  const t=today();
-  const A={today:t,xp:0,st:{ventas:0,creacion:0,cuerpo:0,mente:0},c:0,r:0,l:0,v:0,d100:0,chDone:0,fails:[],inf:{},cnt:{ok:0,part:0,fail:0}};
+  const t=today(), W=S.clients.length>1?S.clients.slice().sort()[1]:null;   // W = día en que se firmó el 2.º cliente
+  const A={today:t,won:W,xp:0,st:{ventas:0,creacion:0,cuerpo:0,mente:0},c:0,r:0,l:0,v:0,d100:0,chDone:0,fails:[],inf:{},cnt:{ok:0,part:0,fail:0},pend:[]};
+  let dc=0,dv=0;
   for(const k of DAYS){
-    const i=info(k,t); A.inf[k]=i; A.xp+=i.xp; for(const s in A.st)A.st[s]+=i.st[s];
+    const won=!!W&&k>=W; if(won)dc=dv=0;
+    const i=info(k,t,dc,dv,won); A.inf[k]=i; A.xp+=i.xp; for(const s in A.st)A.st[s]+=i.st[s];
     A.c+=i.c;A.r+=i.r;A.l+=i.l;A.v+=i.v; if(i.ck.contacts)A.d100++; if(inCh(k)&&i.green)A.chDone++;
     if(i.status==='fail')A.fails.push(k); if(A.cnt[i.status]!==undefined)A.cnt[i.status]++;
+    if(won)continue;
+    if(pd(k).getDay()===0){             // la cuota de CrossFit se cierra el domingo
+      const w=cfWeek(k);
+      if(w.quota&&w.n<CF_MIN)i.pen.push(['x',PEN.x,'CrossFit · '+w.n+' de '+CF_MIN+' sesiones esta semana']);
+    }
+    if(k<t){                            // día cerrado: lo que faltó pasa a deuda y sus penalizaciones quedan pendientes
+      dc=i.oweC; dv=i.oweV;
+      const dn=i.d.pn||'';
+      i.items=i.pen.map(p=>({code:p[0],what:p[1],why:p[2],done:dn.includes(p[0])}));
+      if(i.items.some(x=>!x.done))A.pend.push({k,items:i.items});
+    }
   }
+  A.debtC=dc; A.debtV=dv;               // deuda con la que empieza hoy
+  const ti=A.inf[t];
+  A.oweC=ti?Math.max(0,dc-ti.c):dc; A.oweV=ti?Math.max(0,dv-ti.v):dv;   // lo que queda después de lo hecho hoy
   A.clients=S.clients.length;
   A.dayN=t<START?0:t>END?100:diff(START,t)+1;
   A.lv=level(A.xp);
@@ -736,7 +822,10 @@ function updHeader(A){
   if(A.today<START){const n=diff(A.today,START);sub='Pre-temporada · empieza en '+n+(n===1?' día':' días')}
   else if(A.today>END)sub='Plan completado';
   else sub=A.dayN===100?'Último día':'Quedan '+(100-A.dayN)+' días';
+  if(A.won&&A.won<=A.today)sub='Reto superado';
   $('daySub').textContent=sub.toUpperCase();
+  const debt=[]; if(A.oweC)debt.push(fmt(A.oweC)+(A.oweC===1?' contacto':' contactos')); if(A.oweV)debt.push(A.oweV+(A.oweV===1?' vídeo':' vídeos'));
+  $('debtBanner').hidden=!debt.length; $('debtN').innerHTML=debt.join('<br>');
   const on=inCh(A.today); $('chBanner').hidden=!on;
   if(on){$('chN').textContent=diff(CH_START,A.today)+1;$('chDone').textContent=A.chDone}
   $('cliN').textContent=A.clients;
@@ -752,13 +841,18 @@ function updQuest(A){
   setVal($('dateInp'),sel);
   $('bPrev').disabled=sel<=START; $('bNext').disabled=sel>=END;
   let al='';
-  if(i.status==='fail')al+='<div class="alert bad"><b>PENALIZACIÓN DEL SISTEMA</b>Día cerrado con '+i.c+' / 100 contactos. Queda en rojo en el calendario.</div>';
+  if(fix)al+='<div class="alert bad"><b>CORRIGIENDO UN DÍA CERRADO</b>Apunta solo lo que hiciste de verdad ese día y no registraste.<button class="btn" data-act="unfix">Volver a la penalización</button></div>';
+  if(i.won)al+='<div class="alert won"><b>RETO SUPERADO</b>2.º cliente firmado el '+dlabel(A.won)+'. Desde ese día los días no fallan ni generan deuda.</div>';
+  else if(i.items.length)al+='<div class="alert bad"><b>'+(i.items.every(x=>x.done)?'PENALIZACIÓN CUMPLIDA':'PENALIZACIÓN PENDIENTE')+'</b>'+i.items.map(x=>x.what).join(' · ')
+    +(i.oweC||i.oweV?'<br>Lo que faltó ese día pasó a deuda.':'')+'</div>';
   else if(A.today<START)al+='<div class="alert"><b>PRE-TEMPORADA</b>El Sistema se activa el 2 de enero. Completa los hitos previos en la pestaña Sistema.</div>';
   else if(sel>A.today)al+='<div class="alert"><b>DÍA FUTURO</b>Todavía no ha llegado. Puedes editarlo igualmente.</div>';
   if(inCh(sel))al+='<div class="alert ch"><b>CHALLENGE 30 DÍAS · DÍA '+(diff(CH_START,sel)+1)+' / 30</b>12 h/día · 0 días libres</div>';
   if(al!==alertCache){$('qAlert').innerHTML=al;alertCache=al}
   // contactos
-  setVal($('cInp'),i.c); $('cBar').style.width=Math.min(100,i.c)+'%';
+  setVal($('cInp'),i.c); $('cBar').style.width=Math.min(100,i.c/i.tc*100)+'%';
+  $('cGoal').textContent='/ '+i.tc; $('bC100').textContent='Completar '+i.tc;
+  $('cSub').hidden=!i.dc; $('cSub').textContent='Hoy tocan '+i.tc+': '+i.dc+' de deuda + 100 del día';
   $('q-contacts').classList.toggle('done',i.ck.contacts);
   setVal($('rInp'),i.r); setVal($('lInp'),i.l);
   // agencia
@@ -768,11 +862,13 @@ function updQuest(A){
   qa.firstElementChild.disabled=i.free;
   // vídeo
   $('q-video').classList.toggle('done',i.ck.video);
-  $('vN').textContent=i.v; $('vG').textContent=i.goal;
-  $('vSub').textContent='Meta diaria: '+i.goal+(i.goal>1?' vídeos':' vídeo');
+  $('vN').textContent=i.v; $('vG').textContent=i.tv;
+  $('vSub').textContent=i.dv?'Hoy tocan '+i.tv+': '+i.dv+' de deuda + '+i.goal+' del día':'Meta diaria: '+i.goal+(i.goal>1?' vídeos':' vídeo');
   // simples
   $('q-news').classList.toggle('done',i.ck.news);
-  $('q-train').classList.toggle('done',i.ck.train);
+  $('q-train').classList.toggle('done',!!i.d.tr);
+  const w=cfWeek(sel);
+  $('trSub').textContent=i.won?'Sin cuota · reto superado':w.quota?'Semana: '+w.n+' / '+CF_MIN+' · mínimo '+CF_MIN+' de lunes a domingo':'Sin cuota esta semana · empieza el lunes 4 ene';
   $('q-steps').classList.toggle('done',i.ck.steps);
   // lectura
   $('q-read').classList.toggle('done',i.ck.read);
@@ -782,6 +878,31 @@ function updQuest(A){
   h.hidden=!(i.d.rd&&!hasIdea)&&!(hasIdea&&!i.d.rd);
   h.textContent=i.d.rd&&!hasIdea?'Falta la idea aplicada para sumar los +10 XP.':'Marca la hora de lectura para sumar los +10 XP.';
   $('qDone').textContent=i.done+'/'+i.total; $('qXp').textContent=i.xp;
+  const pre=$('qPre'), showPre=sel===A.today&&i.pen.length>0;
+  pre.hidden=!showPre;
+  if(showPre)pre.textContent='Si el día cierra así, mañana toca: '+i.pen.map(p=>p[1]).join(' + ')+'.';
+}
+
+/* ============ ZONA DE PENALIZACIÓN (bloqueo) ============ */
+function renderLock(A){
+  if(fix&&(sel>=A.today||!A.pend.length))fix=false;
+  const on=A.pend.length>0&&!fix&&!syFirst&&!(SYNC_ON&&!AU&&!Object.keys(S.days).length);   // un dispositivo vacío y sin sesión no bloquea
+  const el=$('lock');
+  $('app').inert=on; document.documentElement.style.overflow=on?'hidden':'';
+  if(!on){if(!el.hidden){el.hidden=true;el.innerHTML='';lockCache=null}return}
+  const n=A.pend.reduce((s,p)=>s+p.items.filter(x=>!x.done).length,0);
+  let h='<div class="lk"><div class="win lkw"><div class="win-h"><span class="tag">Alerta</span><span class="sub">'+n+(n===1?' pendiente':' pendientes')+'</span></div>'
+    +'<h2>Zona de penalización</h2><p>El Sistema queda bloqueado hasta cumplir la penalización. Marca cada una al terminarla.</p>';
+  for(const p of A.pend){
+    h+='<div class="lk-day"><div class="lk-dh"><span>Día '+(IDX[p.k]+1)+' · '+WD[pd(p.k).getDay()]+' '+dlabel(p.k)+'</span><button class="lk-fix" data-fix="'+p.k+'">Corregir día</button></div>';
+    for(const x of p.items)h+='<button class="pen'+(x.done?' done':'')+'" data-pen="'+p.k+'|'+x.code+'"><span class="chk"></span><span class="pt">'+x.what+'<small>'+esc(x.why)+'</small></span></button>';
+    h+='</div>';
+  }
+  const debt=[]; if(A.debtC)debt.push(fmt(A.debtC)+(A.debtC===1?' contacto':' contactos')); if(A.debtV)debt.push(A.debtV+(A.debtV===1?' vídeo':' vídeos'));
+  if(debt.length)h+='<div class="lk-debt"><b>Deuda pendiente</b>'+debt.join(' y ')+'. Cumplir la penalización no la borra: se paga haciendo esos contactos y esos vídeos, antes que lo del día.</div>';
+  h+='<div class="note">«Corregir día» es solo para apuntar algo que hiciste y no registraste.</div></div></div>';
+  if(h!==lockCache){el.innerHTML=h;lockCache=h}
+  if(el.hidden){el.hidden=false;el.scrollTop=0}
 }
 
 /* ============ STATS DEL CAZADOR + BOSSES ============ */
@@ -816,8 +937,8 @@ function renderCal(A){
   for(const w of ['L','M','X','J','V','S','D'])h+='<div class="wd">'+w+'</div>';
   const lead=(pd(START).getDay()+6)%7; for(let i=0;i<lead;i++)h+='<div class="blank"></div>';
   DAYS.forEach((k,i)=>{const f=A.inf[k];
-    h+='<button class="cell st-'+f.status+(inCh(k)?' ch':'')+(k===A.today?' today':'')+(k===sel?' sel':'')+'" data-go="'+k+'" title="Día '+(i+1)+' · '+dlabel(k)+' · '+f.c+' contactos · '+f.done+'/'+f.total+' checks"><b>'+(i+1)+'</b><small>'+dlabel(k)+'</small></button>'});
-  h+='</div><div class="legend"><span><i class="lg-ok"></i>100 contactos + ≥ 80 % checks</span><span><i class="lg-part"></i>Parcial</span><span><i class="lg-fail"></i>Pasado sin 100 contactos</span><span><i class="lg-fut"></i>Futuro</span><span><i class="lg-ch"></i>Challenge 6 feb – 7 mar</span></div></div>';
+    h+='<button class="cell st-'+f.status+(inCh(k)?' ch':'')+(k===A.today?' today':'')+(k===sel?' sel':'')+'" data-go="'+k+'" title="Día '+(i+1)+' · '+dlabel(k)+' · '+f.c+' contactos · '+f.done+'/'+f.total+' checks'+(f.items.length?' · penalización: '+f.items.map(x=>x.what).join(' + '):'')+'"><b>'+(i+1)+'</b><small>'+dlabel(k)+'</small></button>'});
+  h+='</div><div class="legend"><span><i class="lg-ok"></i>100 contactos + ≥ 80 % checks</span><span><i class="lg-part"></i>Parcial</span><span><i class="lg-fail"></i>Cerrado sin los contactos que tocaban</span><span><i class="lg-fut"></i>Futuro</span><span><i class="lg-ch"></i>Challenge 6 feb – 7 mar</span></div></div>';
   $('tab-cal').innerHTML=h;
 }
 
@@ -839,11 +960,16 @@ function renderStats(A){
   for(const p of P)h+='<button data-period="'+p[0]+'"'+(period===p[0]?' class="on"':'')+'>'+p[1]+'</button>';
   h+='</div><div class="tiles"><div class="tile"><b>'+fmt(T.c)+'</b><span>Contactos</span></div><div class="tile"><b>'+fmt(T.r)+'</b><span>Respuestas</span></div><div class="tile"><b>'+fmt(T.l)+'</b><span>Llamadas</span></div><div class="tile"><b>'+fmt(T.v)+'</b><span>Vídeos IA</span></div></div></div>';
   // hábitos
-  const rows=HAB.map(([id,nm])=>{let ok=0,elig=0;for(const k of el){const v=A.inf[k].ck[id];if(v===null)continue;elig++;if(v)ok++}return {id,nm,ok,elig,p:pct(ok,elig)}});
+  const rows=HAB.map(([id,nm])=>{
+    if(id==='train'){                   // CrossFit va por cuota semanal, no por días
+      const s=el.filter(k=>A.inf[k].d.tr).length, q=el.length*CF_MIN/7;
+      return {id,nm,ok:s,elig:q,p:q?Math.min(100,Math.round(s/q*100)):0,sub:s+(s===1?' sesión':' sesiones')+' · cuota '+CF_MIN+' / semana'};
+    }
+    let ok=0,elig=0;for(const k of el){const v=A.inf[k].ck[id];if(v===null)continue;elig++;if(v)ok++}return {id,nm,ok,elig,p:pct(ok,elig)}});
   const cand=rows.filter(r=>r.elig>0); const low=cand.length?cand.reduce((a,b)=>b.p<a.p?b:a):null;
   h+='<div class="grid2 eq"><div class="win"><div class="win-h"><span class="tag">Cumplimiento</span><span class="sub">% de días cumplidos</span></div>';
   if(!el.length)h+='<div class="dim">Este periodo todavía no ha empezado.</div>';
-  else for(const r of rows)h+='<div class="hab'+(low&&low.id===r.id&&r.p<100?' low':'')+'"><span class="nm">'+r.nm+'<small>'+r.ok+' / '+r.elig+' días</small></span><span class="pc">'+r.p+'%</span><div class="bar"><i style="width:'+r.p+'%"></i></div></div>';
+  else for(const r of rows)h+='<div class="hab'+(low&&low.id===r.id&&r.p<100?' low':'')+'"><span class="nm">'+r.nm+'<small>'+(r.sub||r.ok+' / '+r.elig+' días')+'</small></span><span class="pc">'+r.p+'%</span><div class="bar"><i style="width:'+r.p+'%"></i></div></div>';
   // embudo
   h+='</div><div class="win"><div class="win-h"><span class="tag">Embudo</span><span class="sub">Tasas de conversión</span></div><div class="fun">'
     +'<div class="st"><b>'+fmt(T.c)+'</b><span>Contactos</span></div><div class="ar">'+rate(T.r,T.c)+'</div>'
@@ -858,8 +984,8 @@ function renderStats(A){
   h+='<div class="win"><div class="win-h"><span class="tag">Punto débil</span><span class="sub">'+fails.length+(fails.length===1?' día fallado':' días fallados')+'</span></div><div class="weak">';
   if(!el.length)h+='<span class="dim">Sin datos todavía.</span>';
   else{
-    h+=low?(low.p<100?'Hábito más débil: <b>'+low.nm+'</b> · '+low.p+'% ('+low.ok+' de '+low.elig+' días).':'Todos los hábitos al 100 % en este periodo.'):'';
-    h+=fails.length?'<div class="note">Días sin 100 contactos (toca para abrirlos):</div><div class="chips">'+fails.map(k=>'<button class="chip" data-go="'+k+'">D'+(IDX[k]+1)+' · '+dlabel(k)+' · '+A.inf[k].c+'</button>').join('')+'</div>'
+    h+=low?(low.p<100?'Hábito más débil: <b>'+low.nm+'</b> · '+low.p+'% ('+(low.sub||low.ok+' de '+low.elig+' días')+').':'Todos los hábitos al 100 % en este periodo.'):'';
+    h+=fails.length?'<div class="note">Días cerrados sin los contactos que tocaban (toca para abrirlos):</div><div class="chips">'+fails.map(k=>'<button class="chip" data-go="'+k+'">D'+(IDX[k]+1)+' · '+dlabel(k)+' · '+A.inf[k].c+' / '+A.inf[k].tc+'</button>').join('')+'</div>'
                    :'<div class="note">Ningún día fallado en este periodo.</div>';
   }
   $('tab-stats').innerHTML=h+'</div></div>';
@@ -920,15 +1046,6 @@ function notify(title,text){
   $('toasts').appendChild(t);
   setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),320)},3000);
 }
-function checkPenalty(A){
-  const nu=A.fails.filter(k=>!S.seen[k]); if(!nu.length)return;
-  nu.forEach(k=>S.seen[k]=1); save();
-  const show=nu.slice(-6).reverse();
-  modal({kind:'bad',tag:'Alerta',title:'Penalización del Sistema',
-    html:(nu.length===1?'Se ha cerrado un día':'Se han cerrado '+nu.length+' días')+' sin completar la Daily Quest de 100 contactos. El fallo queda registrado en rojo.'
-      +'<ul>'+show.map(k=>'<li><span>Día '+(IDX[k]+1)+' · '+dlabel(k)+'</span><span>'+A.inf[k].c+' / 100</span></li>').join('')+(nu.length>show.length?'<li><span>… y '+(nu.length-show.length)+' más</span><span></span></li>':'')+'</ul>',
-    buttons:[{label:'Aceptar',pri:true}]});
-}
 function detect(A){
   const f=A.inf[sel], cur={L:A.lv.L,rank:RANKS.indexOf(A.rank),sel,all:f.done===f.total,cl:A.clients,ch:A.chDone>=CH_WIN};
   if(prev){
@@ -943,7 +1060,8 @@ function detect(A){
 
 /* ============ CICLO ============ */
 function refresh(){
-  const A=agg();
+  const A=LA=agg();
+  renderLock(A);
   updHeader(A); updQuest(A); renderSide(A);
   if(tab==='cal')renderCal(A); else if(tab==='stats')renderStats(A); else if(tab==='sys')renderSys(A);
   detect(A); updDot();
@@ -978,9 +1096,10 @@ async function deliver(name,text,type){
 function buildCSV(A){
   const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
   const est={ok:'verde',part:'amarillo',fail:'rojo',fut:'futuro',now:'hoy'};
-  const rows=[['dia','fecha','dia_semana','challenge','contactos','respuestas','llamadas','agencia','videos_ia','meta_videos','ia_news','entreno','pasos_10000','lectura','libro','idea_aplicada','checks_hechos','checks_totales','xp','estado']];
+  const rows=[['dia','fecha','dia_semana','challenge','contactos','contactos_tocaban','respuestas','llamadas','agencia','videos_ia','videos_tocaban','ia_news','crossfit','pasos_10000','lectura','libro','idea_aplicada','checks_hechos','checks_totales','xp','estado','penalizacion','penalizacion_cumplida']];
   DAYS.forEach((k,i)=>{const f=A.inf[k],d=f.d;
-    rows.push([i+1,k,WD[pd(k).getDay()],inCh(k)?1:0,f.c,f.r,f.l,f.free?'libre':f.ck.agency?1:0,f.v,f.goal,d.news?1:0,d.tr?1:0,d.ps?1:0,d.rd?1:0,q(d.rd?BOOKS[bookFor(k)]:''),q(d.idea||''),f.done,f.total,f.xp,est[f.status]])});
+    rows.push([i+1,k,WD[pd(k).getDay()],inCh(k)?1:0,f.c,f.tc,f.r,f.l,f.free?'libre':f.ck.agency?1:0,f.v,f.tv,d.news?1:0,d.tr?1:0,d.ps?1:0,d.rd?1:0,q(d.rd?BOOKS[bookFor(k)]:''),q(d.idea||''),f.done,f.total,f.xp,est[f.status],
+      q(f.items.map(x=>x.what).join(' + ')),f.items.length?(f.items.every(x=>x.done)?1:0):''])});
   return '\ufeff'+rows.map(r=>r.join(';')).join('\r\n');
 }
 function importFile(file){
@@ -990,7 +1109,7 @@ function importFile(file){
     if(!o||typeof o!=='object'||!o.days||typeof o.days!=='object'){modal({kind:'bad',tag:'Error',title:'Archivo no válido',html:'Ese archivo no es un backup JSON de SYSTEM · PLAN 100 DÍAS.',buttons:[{label:'Cerrar',pri:true}]});return}
     const n=norm(o);
     modal({title:'Importar backup',html:'Se van a <b>reemplazar todos los datos de este dispositivo'+(SYNC_ON&&AU?' y de la nube (también en tus otros dispositivos)':'')+'</b> por los del archivo: días con datos: '+Object.keys(n.days).length+' · clientes cerrados: '+n.clients.length+'. No se puede deshacer.',
-      buttons:[{label:'Cancelar'},{label:'Reemplazar',pri:true,fn:()=>{S=n;save();prev=null;const A=refresh();notify('Backup importado','Datos restaurados');checkPenalty(A)}}]});
+      buttons:[{label:'Cancelar'},{label:'Reemplazar',pri:true,fn:()=>{S=n;save();prev=null;refresh();notify('Backup importado','Datos restaurados')}}]});
   };
   r.readAsText(file);
 }
@@ -1002,14 +1121,23 @@ document.addEventListener('click',async e=>{
   if(ds.m!==undefined){const f=mCbs[+ds.m];$('modal').hidden=true;$('modal').innerHTML='';if(f)f();return}
   if(ds.tab){setTab(ds.tab);window.scrollTo(0,0);return}
   if(ds.go){go(ds.go,true);return}
+  if(ds.pen){                           // marcar (o desmarcar) una penalización como cumplida
+    const [k,code]=ds.pen.split('|'); if(IDX[k]===undefined||!PEN[code]&&code!=='v')return;
+    const d=S.days[k]||(S.days[k]={}), had=(d.pn||'').includes(code);
+    d.pn=had?d.pn.replace(code,''):(d.pn||'')+code; if(!d.pn)delete d.pn;
+    save(); if(!refresh().pend.length)notify('Penalización cumplida','El Sistema queda desbloqueado');
+    return;
+  }
+  if(ds.fix){fix=true;go(ds.fix,true);return}
   if(ds.period){period=ds.period;refresh();return}
   if(ds.hito){if(S.hitos[ds.hito])delete S.hitos[ds.hito];else S.hitos[ds.hito]=1;commit();return}
   if(ds.add){const d=D();d.c=num((d.c||0)+ +ds.add);commit();return}
   if(ds.step){const d=D();d[ds.step]=num((d[ds.step]||0)+ +ds.d);commit();return}
   if(ds.tg){const d=D();d[ds.tg]=!d[ds.tg];if(ds.tg==='rd'&&d.rd)d.book=bookFor(sel);commit();return}
   switch(ds.act){
-    case 'c100':{const d=D();d.c=Math.max(d.c||0,100);commit();break}
-    case 'vtg':{const d=D();d.v=(d.v||0)>=vGoal(sel)?0:vGoal(sel);commit();break}
+    case 'c100':{const tc=LA.inf[sel].tc,d=D();d.c=Math.max(d.c||0,tc);commit();break}
+    case 'vtg':{const tv=LA.inf[sel].tv,d=D();d.v=(d.v||0)>=tv?0:tv;commit();break}
+    case 'unfix':fix=false;go(clampDay(today()),true);break;
     case 'prev':if(sel>START)go(addDays(sel,-1));break;
     case 'next':if(sel<END)go(addDays(sel,1));break;
     case 'today':go(clampDay(today()));break;
@@ -1034,7 +1162,11 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('submit',e=>{if(e.target.id==='lgForm'){e.preventDefault();doLogin()}});
 window.addEventListener('online',()=>syncNow());
-setInterval(()=>{if(AU&&!document.hidden)syncNow()},30000);
+function dayTick(){                     // cambio de día con la app abierta: el día anterior se cierra
+  const t=today(); if(t===lastToday)return false;
+  if(sel===clampDay(lastToday))sel=clampDay(t); lastToday=t; prev=null; return true;
+}
+setInterval(()=>{if(document.hidden)return;if(dayTick())refresh();if(AU)syncNow()},30000);
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='book'){D().book=+t.value;commit()}
@@ -1046,17 +1178,17 @@ document.addEventListener('focusout',e=>{if(e.target.matches('input[type=number]
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')&&!e.target.closest('#lgForm'))e.target.blur()});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){if(syT)syncNow();return}
-  const t=today();
-  if(t!==lastToday){if(sel===clampDay(lastToday))sel=clampDay(t);lastToday=t;prev=null}
-  checkPenalty(refresh());
+  dayTick();
+  refresh();
   syncNow();
 });
 let rz; window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(tab==='stats')refresh()},150)});
 
 /* ============ ARRANQUE ============ */
 $('book').innerHTML=BOOKS.map((b,i)=>'<option value="'+i+'">'+(i+1)+'. '+esc(b)+'</option>').join('');
-checkPenalty(refresh());
-syncNow();
+refresh();
+const firstDone=()=>{if(syFirst){syFirst=false;refresh()}};
+syncNow().then(firstDone); setTimeout(firstDone,4000);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
