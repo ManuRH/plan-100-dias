@@ -31,14 +31,23 @@ se parezca más a la serie.
   Mientras haya deuda sin cerrar, cada día vuelve a tener su penalización.
 - **CrossFit:** cuota mínima de 3 sesiones por semana, de lunes a domingo. No falla cada día sin
   CrossFit. Kite, surf y otros deportes no cuentan. +10 XP por sesión, como antes.
-- **Victoria:** al firmar el segundo cliente el reto está superado: desde ese día los días no
-  fallan ni generan deuda y la deuda que hubiera desaparece.
+- **Victoria y cierre (decidido por Manuel el 25/12/2026):** al firmar el segundo cliente el reto
+  se termina ahí. El día de la firma es el último que cuenta: no falla, no genera deuda y la
+  deuda que hubiera desaparece. La cuenta (contactos, vídeos, XP, nivel, día N de 100,
+  estadísticas) queda congelada en ese día. Los días posteriores no cuentan y no se pueden
+  editar. La app ha cumplido su función: lo siguiente es una versión nueva con el plan 2 y el
+  roadmap, no seguir con esta.
+- **Sin decidir:** qué se gana al superar el reto (rango S, título tipo «cold outreach
+  conseguido» u otra cosa). Manuel dijo «ya hablaremos». Hoy la app da rango S al segundo
+  cliente; es provisional.
 
 Decisiones de implementación que tomó Claude y Manuel puede cambiar:
 
-- El día de la firma del segundo cliente tampoco falla (no solo los posteriores).
-- El rango S pasa a ser «reto superado: 2 clientes dentro de los 100 días». Antes pedía además
-  90 días con 100 contactos, imposible si la prospección baja a cero al ganar.
+- Las penalizaciones de días anteriores a la firma que sigan sin cumplir se siguen debiendo: la
+  app bloquea hasta marcarlas aunque el reto ya esté superado.
+- Si se quita un cliente (botón −) y quedan menos de dos, el reto se reabre con todas sus reglas.
+- El rango S provisional es «reto superado: 2 clientes dentro de los 100 días». Antes pedía
+  además 90 días con 100 contactos.
 - Pagar deuda no da XP atrasado: el XP de contactos y de vídeo solo se gana el día en que se
   llega a deuda + meta.
 - El fin de semana del 2–3 de enero no tiene cuota de CrossFit (la semana no es completa).
