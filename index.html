@@ -418,6 +418,10 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
           <button class="q-head" data-tg="tr"><span class="chk"></span><span class="q-title">Entreno<small>CrossFit / surf / deporte</small></span><span class="xp">+10 XP</span></button>
         </div>
 
+        <div class="q" id="q-steps">
+          <button class="q-head" data-tg="ps"><span class="chk"></span><span class="q-title">10.000 pasos<small>Meta diaria</small></span><span class="xp">+10 XP</span></button>
+        </div>
+
         <div class="q" id="q-read">
           <button class="q-head" data-tg="rd"><span class="chk"></span><span class="q-title">1 h de lectura<small>+ 1 idea aplicada</small></span><span class="xp">+10 XP</span></button>
           <div class="q-extra">
@@ -429,7 +433,7 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
           </div>
         </div>
 
-        <div class="q-foot"><span>Checks <b id="qDone">0/6</b></span><span>XP del día <b id="qXp">0</b></span></div>
+        <div class="q-foot"><span>Checks <b id="qDone">0/7</b></span><span>XP del día <b id="qXp">0</b></span></div>
       </div>
 
       <div id="side"></div>
@@ -465,7 +469,7 @@ const HITOS=[
   ['seo','Evento presencial fin Curso SEO','4 feb'],
   ['challenge','Completar Challenge 30 días · 12 h/día','6 feb – 7 mar']
 ];
-const HAB=[['contacts','100 contactos'],['agency','Clientes / Curso SEO'],['video','Vídeo IA'],['news','IA News'],['train','Entreno'],['read','Lectura + idea']];
+const HAB=[['contacts','100 contactos'],['agency','Clientes / Curso SEO'],['video','Vídeo IA'],['news','IA News'],['train','Entreno'],['steps','10.000 pasos'],['read','Lectura + idea']];
 const KEY='system100.v1';
 const WD=['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'], MO=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const RANKS=['E','D','C','B','A','S'];
@@ -493,11 +497,12 @@ const hoyParam=new URLSearchParams(location.search).get('hoy');   // ?hoy=2027-0
 const FAKE=isDate(hoyParam)?hoyParam:null;
 const today=()=>FAKE||iso(new Date());
 const clampDay=k=>k<START?START:k>END?END:k;
-const STATMAX={ventas:DAYS.reduce((s,k)=>s+50+(isFree(k)?0:20),0),creacion:2000,cuerpo:1000,mente:1000};
+const STATMAX={ventas:DAYS.reduce((s,k)=>s+50+(isFree(k)?0:20),0),creacion:2000,cuerpo:2000,mente:1000};
 
 /* ============ ESTADO ============ */
 function normDay(d){
   const n={c:num(d.c),r:num(d.r),l:num(d.l),v:num(d.v),ag:!!d.ag,news:!!d.news,tr:!!d.tr,rd:!!d.rd,idea:String(d.idea||'').slice(0,140)};
+  if(d.ps)n.ps=true;
   if(Number.isInteger(d.book)&&d.book>=0&&d.book<BOOKS.length)n.book=d.book;
   return n;
 }
@@ -684,12 +689,12 @@ snapAll();
 function info(k,t){
   const d=S.days[k]||{}, free=isFree(k), goal=vGoal(k);
   const c=d.c||0,r=d.r||0,l=d.l||0,v=d.v||0;
-  const ck={contacts:c>=100,agency:free?null:!!d.ag,video:v>=goal,news:!!d.news,train:!!d.tr,read:!!d.rd&&!!(d.idea||'').trim()};
+  const ck={contacts:c>=100,agency:free?null:!!d.ag,video:v>=goal,news:!!d.news,train:!!d.tr,steps:!!d.ps,read:!!d.rd&&!!(d.idea||'').trim()};
   let done=0,total=0; for(const x in ck){if(ck[x]===null)continue;total++;if(ck[x])done++}
-  const st={ventas:(ck.contacts?50:0)+(ck.agency?20:0),creacion:ck.video?20:0,cuerpo:ck.train?10:0,mente:ck.read?10:0};
+  const st={ventas:(ck.contacts?50:0)+(ck.agency?20:0),creacion:ck.video?20:0,cuerpo:(ck.train?10:0)+(ck.steps?10:0),mente:ck.read?10:0};
   const xp=st.ventas+st.creacion+st.cuerpo+st.mente+(ck.news?5:0);
   const green=ck.contacts&&done/total>=.8;
-  const any=c>0||r>0||l>0||v>0||!!d.ag||!!d.news||!!d.tr||!!d.rd;
+  const any=c>0||r>0||l>0||v>0||!!d.ag||!!d.news||!!d.tr||!!d.ps||!!d.rd;
   let status;
   if(k>t)status=green?'ok':any?'part':'fut';
   else if(k===t)status=green?'ok':any?'part':'now';
@@ -768,6 +773,7 @@ function updQuest(A){
   // simples
   $('q-news').classList.toggle('done',i.ck.news);
   $('q-train').classList.toggle('done',i.ck.train);
+  $('q-steps').classList.toggle('done',i.ck.steps);
   // lectura
   $('q-read').classList.toggle('done',i.ck.read);
   const bk=$('book'); if(document.activeElement!==bk)bk.value=bookFor(sel);
@@ -972,9 +978,9 @@ async function deliver(name,text,type){
 function buildCSV(A){
   const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
   const est={ok:'verde',part:'amarillo',fail:'rojo',fut:'futuro',now:'hoy'};
-  const rows=[['dia','fecha','dia_semana','challenge','contactos','respuestas','llamadas','agencia','videos_ia','meta_videos','ia_news','entreno','lectura','libro','idea_aplicada','checks_hechos','checks_totales','xp','estado']];
+  const rows=[['dia','fecha','dia_semana','challenge','contactos','respuestas','llamadas','agencia','videos_ia','meta_videos','ia_news','entreno','pasos_10000','lectura','libro','idea_aplicada','checks_hechos','checks_totales','xp','estado']];
   DAYS.forEach((k,i)=>{const f=A.inf[k],d=f.d;
-    rows.push([i+1,k,WD[pd(k).getDay()],inCh(k)?1:0,f.c,f.r,f.l,f.free?'libre':f.ck.agency?1:0,f.v,f.goal,d.news?1:0,d.tr?1:0,d.rd?1:0,q(d.rd?BOOKS[bookFor(k)]:''),q(d.idea||''),f.done,f.total,f.xp,est[f.status]])});
+    rows.push([i+1,k,WD[pd(k).getDay()],inCh(k)?1:0,f.c,f.r,f.l,f.free?'libre':f.ck.agency?1:0,f.v,f.goal,d.news?1:0,d.tr?1:0,d.ps?1:0,d.rd?1:0,q(d.rd?BOOKS[bookFor(k)]:''),q(d.idea||''),f.done,f.total,f.xp,est[f.status]])});
   return '\ufeff'+rows.map(r=>r.join(';')).join('\r\n');
 }
 function importFile(file){
