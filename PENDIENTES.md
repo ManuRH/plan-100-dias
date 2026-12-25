@@ -17,11 +17,13 @@ se parezca más a la serie.
 
 ### Castigo (decidido y montado el 25/12/2026)
 
-- **Penaliza:** 100 contactos, clientes actuales, vídeo IA, 10.000 pasos, lectura y la cuota de
-  CrossFit. IA News es fallo pequeño: solo se pierde su XP.
+- **Penaliza todo:** 100 contactos, clientes actuales, vídeo IA, IA News, 10.000 pasos, lectura
+  y la cuota de CrossFit. (IA News pasó a penalizar en la segunda especificación de Manuel, la
+  tarde del 25/12/2026; antes era «fallo pequeño».)
 - **Penalización física por objetivo fallado**, sumadas si fallan varios:
   contactos → 100 burpees · vídeo → 100 sentadillas por vídeo que falte (200 si faltan los dos) ·
   pasos → 5 km corriendo · lectura → 10 planchas de 1 minuto · clientes → 100 flexiones ·
+  IA News → 100 abdominales ·
   CrossFit → 100 burpees si el domingo la semana cierra con menos de 3 sesiones.
 - **Bloqueo:** al día siguiente la app se pone en rojo y no deja hacer nada hasta marcar cada
   penalización como cumplida. Si pasan varios días sin abrirla, salen todas juntas.
@@ -29,6 +31,11 @@ se parezca más a la serie.
   Lo hecho paga primero la deuda más antigua y después lo del día, así que el día solo se cumple
   al llegar a deuda + meta (con 100 de deuda, hoy tocan 200). Cumplir la penalización no la borra.
   Mientras haya deuda sin cerrar, cada día vuelve a tener su penalización.
+- **La deuda va primero (segunda especificación, 25/12/2026):** después de las penalizaciones,
+  la app no abre el resto del daily hasta saldar la deuda con la que empezó el día. Mientras
+  quede deuda solo se pueden apuntar contactos y vídeos; clientes, IA News, CrossFit, pasos y
+  lectura quedan bloqueados. Caso peor: si la deuda no se salda ese día, esos checks cierran
+  sin marcar y al día siguiente caen todas sus penalizaciones, aunque se hayan hecho.
 - **CrossFit:** cuota mínima de 3 sesiones por semana, de lunes a domingo. No falla cada día sin
   CrossFit. Kite, surf y otros deportes no cuentan. +10 XP por sesión, como antes.
 - **Victoria y cierre (decidido por Manuel el 25/12/2026):** al firmar el segundo cliente el reto
@@ -57,16 +64,23 @@ Decisiones de implementación que tomó Claude y Manuel puede cambiar:
   fallos se ven en la penalización del día, no en el color.
 - Un dispositivo sin sesión y sin datos no se bloquea, para no castigar por datos que no tiene.
 - Hoy se ve un aviso con lo que tocaría mañana si el día cerrara tal como está.
+- Con deuda, el bloqueo del daily deja apuntar contactos y vídeos (si no, la deuda no se podría
+  pagar) y también respuestas y llamadas, que van en la misma tarjeta.
+- Al mirar un día futuro, la deuda que se enseña es la que hoy sigue sin pagar, no una
+  previsión de lo que faltará si hoy cierra mal.
 
 ## En decisión
 
 Regla: los premios se deciden juntos antes de programarlos.
 
-- **Recompensa diaria (sin decidir, sin montar).** Opciones sobre la mesa: caja al azar con
-  premios reales de una lista propia, premio fijo escrito cada mañana, monedas canjeables por
-  premios mayores, o premio dentro del juego. Falta decidir también qué da derecho al premio
-  (solo los 100 contactos o todos los objetivos) y la lista de premios. Perder el premio no es
-  un castigo: la penalización va aparte.
+- **Recompensa diaria.** Decidido el 25/12/2026 y montado: el premio es estricto. Solo hay
+  premio el día en que se cumplen todos los objetivos que aplican, IA News incluido, y sin
+  deuda de contactos ni de vídeos. La app enseña «Premio del día · ganado / no» y lo exporta
+  en el CSV. CrossFit no entra salvo el día en que se marca (no es diario).
+  **Sin decidir y sin montar:** el tipo de premio y la lista. Opciones sobre la mesa: caja al
+  azar con premios reales de una lista propia, premio fijo escrito cada mañana, monedas
+  canjeables por premios mayores, o premio dentro del juego. Perder el premio no es el
+  castigo: el castigo es la penalización física.
 
 ## Pendiente, mecánicas de la serie sin montar
 
