@@ -65,18 +65,26 @@ todas las versiones anteriores; lo que cambió por el camino está en «Historia
 - Trabajar 12 horas al día durante 30 días, del 6 de febrero al 7 de marzo de 2027.
 - Manuel marca cada día si cumplió las 12 horas. La app no cuenta las horas de otra forma.
 - Un solo día con menos de 12 horas lo da por perdido. Ya no vale el 90 %.
+- Dos marcas por día: «12 horas hechas» y «No cumplí las 12 horas».
+  - Un día cerrado sin marca deja el Challenge perdido, pero se puede corregir después: si se
+    hicieron las 12 horas y se olvidó apuntarlas, marcarlo lo recupera.
+  - «No cumplí» es definitivo: pide confirmación, no se puede deshacer y ese día ya no se
+    puede marcar como hecho.
+- La marca no da XP y no entra en el premio diario.
 - Si se pierde, solo se para el Challenge: el 100x100 sigue. Sin gafas, sin título y sin rango B.
 - Se hace igual si el segundo cliente firma antes del 6 de febrero, y sigue si firma dentro.
-- Después de firmar el segundo cliente, un día del Challenge que no se cumpla sigue teniendo
-  penalización y deuda. Sin prospección, las 12 horas van al objetivo siguiente: leer sobre IA
-  o sobre el negocio de la comunidad de Skool, cursos de IA para hacer los vídeos, o hacer
-  vídeos de IA.
+- Sin prospección, las 12 horas van al objetivo siguiente: leer sobre IA o sobre el negocio de
+  la comunidad de Skool, cursos de IA para hacer los vídeos, o hacer vídeos de IA.
 - **Rango B:** solo si se terminan los 30 días con 12 horas.
 
 ### Segundo cliente
 
-- Termina el juego de prospección del 100x100 y lo gana. La app no se cierra.
-- Los 100 contactos dejan de ser objetivo y la cuota de vídeo pasa a 2 al día.
+- Termina solo los 100 contactos y gana el juego de prospección. La app no se cierra.
+- Los 100 contactos dejan de ser objetivo. No hay deuda nueva de contactos.
+- El día de la firma sigue siendo de 1 vídeo. Los 2 al día empiezan al día siguiente.
+- Pasos, lectura, IA News, clientes actuales y CrossFit siguen con su castigo.
+- Los vídeos siguen con su castigo y su deuda, todos los días, dentro y fuera del Challenge.
+- Ya no existe la regla de que los días posteriores a la firma no fallan.
 
 ### Títulos
 
@@ -85,38 +93,40 @@ desde el nivel 2.
 
 - «Cazador de clientes»: se gana con el primer cliente nuevo; cada cliente cerrado después
   sube un nivel. El segundo cliente lo deja en nivel 2 y sigue siendo el que gana el juego.
-- «Centurión de los 100»: al completar un 100x100. Sube con cada 100x100 completado. Cerrar
-  clientes no lo sube.
+- «Centurión de los 100»: al completar un 100x100, que es hacer los 100 contactos cada día
+  durante los 100 días. No exige el resto del daily. Si el segundo cliente firma antes del 11
+  de abril no se da. Sube con cada 100x100 completado. Cerrar clientes no lo sube.
 - «Devorador de horas (30x12)»: solo al completar los 30 días seguidos de 12 horas. Sube un
   nivel con cada Challenge igual que se complete después. Un reto de otro tipo no lo sube.
-- «Forjador de SEO»: al terminar el Curso de SEO, el 4 de febrero de 2027. Sin niveles todavía.
+- «Forjador de SEO»: al terminar el Curso de SEO y haber entregado todos los ejercicios. No
+  se da solo por marcar el evento presencial del fin del curso. Sin niveles todavía.
 
 Decisiones de implementación que tomó Claude y Manuel puede cambiar:
 
-- **Días posteriores a la firma y fuera del Challenge:** no fallan ni generan deuda. Es la
-  regla de la primera especificación («los días posteriores no fallan»), que la última solo
-  cambia para los días del Challenge. **Pendiente de que Manuel lo confirme.**
-- **Qué es «completar un 100x100»** (premio del circuito y título «Centurión»): llegar al 11 de
-  abril sin haber firmado antes el segundo cliente, sin deuda de contactos ni de vídeos y sin
-  penalizaciones pendientes. Sale el 11 de abril si ese día queda completo, o después en cuanto
-  no quede deuda ni penalización. **Pendiente de que Manuel lo confirme.**
-- **Si el segundo cliente firma antes del 11 de abril**, «Centurión» tampoco se gana: desde la
-  firma no hay 100 contactos que completar. **Pendiente de que Manuel lo confirme.**
+- **«Centurión», lectura literal:** cuenta que cada uno de los 100 días tenga cumplido su
+  check de contactos. Un día fallado y pagado al día siguiente con 200 contactos no vale: ese
+  día no se hicieron los 100. La alternativa sería 10.000 contactos y cero deuda el 11 de
+  abril. **Pendiente de que Manuel lo confirme.**
+- **Premio del día 100** (vueltas en superdeportivo): llegar al 11 de abril sin haber firmado
+  antes el segundo cliente, sin deuda de contactos ni de vídeos y sin penalizaciones
+  pendientes. Ya no va unido a «Centurión». **Pendiente de que Manuel lo confirme.**
+- **Deuda de contactos al firmar el segundo cliente:** la que hubiera ese día se borra, porque
+  los 100 contactos terminan. Las penalizaciones físicas ya generadas se siguen debiendo.
+  **Pendiente de que Manuel lo confirme.**
+- **«Forjador de SEO»:** tiene su propia marca en la ventana de títulos, «Curso de SEO
+  terminado y todos los ejercicios entregados». Se puede pulsar desde el 4 de febrero. El
+  hito del evento presencial no lo da. No cuenta en el número de hitos.
+- **«No cumplí» del Challenge:** la app no puede saber si las 12 horas se hicieron. Lo único
+  que impide es marcar como hecho un día ya marcado como no cumplido.
 - Los 2 vídeos al día empiezan el día siguiente a la firma, no el mismo día (confirmado por
   Manuel el 26/12).
 - **Vídeo con cuota de 2 (confirmado por Manuel el 26/12):** 100 sentadillas por cada vídeo de
   la cuota del día que falte: 100 si falta uno, 200 si faltan los dos. Como lo hecho paga
   primero la deuda, un vídeo publicado con 2 de deuda no descuenta de los dos del día.
-- **«Forjador de SEO»:** la app lo da cuando el hito «Evento presencial fin Curso SEO» está
-  marcado y la fecha es 4 de febrero o posterior. Es la única marca de fin de curso que hay.
 - Los niveles 2 de «Centurión» y «Devorador» no se pueden alcanzar en esta app: solo hay un
   100x100 y un Challenge. Queda escrito para la versión siguiente.
-- Si el Challenge se pierde, los días posteriores a la firma dejan de ser «días del Challenge»
-  y vuelven a no fallar. El día que lo pierde sí penaliza.
-- La marca de 12 horas no da XP, no penaliza y no entra en el premio diario: solo decide si el
-  Challenge sigue vivo. Se puede marcar hoy o un día ya pasado, nunca uno futuro. Un día
-  cerrado sin marca pierde el Challenge; marcarlo después lo recupera, y eso depende de la
-  honestidad de quien la usa.
+- Con el Challenge perdido por un día sin marca, los días siguientes no se pueden marcar hasta
+  corregir ese día.
 - Después de la firma, hacer 100 contactos sigue sumando su check y sus +50 XP, como CrossFit.
 - Las penalizaciones de días anteriores a la firma que sigan sin cumplir se siguen debiendo.
 - Quitar un cliente con el botón − reabre las reglas de prospección y devuelve su premio y su
@@ -129,7 +139,7 @@ Decisiones de implementación que tomó Claude y Manuel puede cambiar:
 - El fin de semana del 2–3 de enero no tiene cuota de CrossFit (la semana no es completa).
 - El bloqueo tiene un botón «Corregir día» para apuntar algo hecho y no registrado.
 - En el mapa, el rojo significa «cerrado sin los contactos que tocaban»; después de la firma,
-  dentro del Challenge, «cerrado sin nada apuntado».
+  «cerrado sin nada apuntado».
 - Un dispositivo sin sesión y sin datos no se bloquea.
 - Hoy se ve un aviso con lo que tocaría mañana si el día cerrara tal como está.
 - Al mirar un día futuro, la deuda que se enseña es la que hoy sigue sin pagar.
@@ -149,6 +159,10 @@ Historial de cambios de criterio (para no volver a montar algo ya descartado):
 - Challenge: 27 días «en verde» de 30 (90 %) → los 30 días con 12 horas marcadas (26/12).
 - Títulos: descartados el 25/12 → tres títulos el 26/12 → cuatro, sin «nivel 1» (26/12).
 - Vídeo con cuota de 2: 100 sentadillas fijas → 100 por cada vídeo que falte (26/12).
+- Días tras la firma: no fallaban fuera del Challenge → fallan siempre, salvo contactos (26/12).
+- «Centurión»: sin deuda ni penalizaciones el 11 abr → 100 contactos cada día (26/12).
+- «Forjador de SEO»: hito del evento presencial → marca propia de curso y ejercicios (26/12).
+- Challenge: una marca → dos marcas, «hechas» y «no cumplí» definitiva (26/12).
 
 ## En decisión
 
