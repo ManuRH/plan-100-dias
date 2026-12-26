@@ -81,9 +81,14 @@ se parezca más a la serie.
   pasarse el juego, pero si ocurre dentro del Challenge de 30 días × 12 h hay que terminar el
   Challenge igualmente para llevarse las gafas. Esos días ya no son de prospección: solo las
   horas necesarias de los clientes y el resto en vídeo IA, bootcamp y Skool, o lo que toque
-  entonces. Eso pide rehacer la app y se verá en su momento. Manuel pidió no cambiar ahora qué
-  cuenta como día cumplido del Challenge después de la firma: hoy un día en verde sigue
-  pidiendo los 100 contactos y el 80 % de los checks, así que sin prospectar no suma.
+  entonces. Eso pide rehacer la app y se verá en su momento.
+- **Los 100 contactos desaparecen al firmar el segundo cliente (Manuel, 26/12/2026: «los 100
+  contactos ya desaparecen»):** desde el día de la firma dejan de ser objetivo del daily. No
+  cuentan para los checks, el premio ni el día en verde, salvo que se hagan (entonces suman su
+  check y sus +50 XP, como CrossFit). Un día del Challenge posterior a la firma cuenta en
+  verde con el 80 % del resto de checks. Esto cambia qué cuenta como día cumplido del
+  Challenge después de la firma, que su especificación de ese mismo día pedía no tocar; se
+  cambia porque lo dijo él después.
 - **Terminar los 100 días:** su premio está sin decidir y no está montado. Terminar los 100
   días no es ganar el juego, salvo que estén cerrados los 2 clientes nuevos.
 

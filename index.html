@@ -820,11 +820,12 @@ function info(k,t,dc,dv,won,closed){
   const d=closed?{}:S.days[k]||{}, free=isFree(k), goal=vGoal(k);
   const c=d.c||0,r=d.r||0,l=d.l||0,v=d.v||0;
   const tc=100+dc, tv=goal+dv;
-  const ck={contacts:c>=tc,agency:free?null:!!d.ag,video:v>=tv,news:!!d.news,train:d.tr?true:null,steps:!!d.ps,read:!!d.rd&&!!(d.idea||'').trim()};
+  // desde la firma del 2.º cliente los 100 contactos dejan de ser objetivo: solo cuentan si se hacen, como CrossFit
+  const ck={contacts:won?(c>=100?true:null):c>=tc,agency:free?null:!!d.ag,video:v>=tv,news:!!d.news,train:d.tr?true:null,steps:!!d.ps,read:!!d.rd&&!!(d.idea||'').trim()};
   let done=0,total=0; for(const x in ck){if(ck[x]===null)continue;total++;if(ck[x])done++}
   const st={ventas:(ck.contacts?50:0)+(ck.agency?20:0),creacion:ck.video?20:0,cuerpo:(ck.train?10:0)+(ck.steps?10:0),mente:ck.read?10:0};
   const xp=st.ventas+st.creacion+st.cuerpo+st.mente+(ck.news?5:0);
-  const green=ck.contacts&&done/total>=.8;
+  const green=(won||ck.contacts)&&total>0&&done/total>=.8;
   const any=c>0||r>0||l>0||v>0||!!d.ag||!!d.news||!!d.tr||!!d.ps||!!d.rd;
   let status;
   if(k>t)status=green?'ok':any?'part':'fut';
@@ -924,7 +925,7 @@ function updQuest(A){
   if(fix)al+='<div class="alert bad"><b>CORRIGIENDO UN DÍA CERRADO</b>Apunta solo lo que hiciste de verdad ese día y no registraste.<button class="btn" data-act="unfix">Volver a la penalización</button></div>';
   if(i.won)al+='<div class="alert won"><b>RETO SUPERADO'+(IDX[A.won]!==undefined?' · DÍA '+(IDX[A.won]+1)+' DE 100':'')+'</b>2.º cliente firmado el '+dlabel(A.won)+'. El juego de prospección del 100x100 termina ese día: desde entonces los días no fallan ni generan deuda. La app sigue abierta.'
     +(A.snap?'<br>Cuenta al firmar: '+fmt(A.snap.c)+' contactos · '+fmt(A.snap.v)+(A.snap.v===1?' vídeo · ':' vídeos · ')+fmt(A.snap.xp)+' XP.':'')+'<br>Premio: '+spLc('c2')+', '+spOf('c2')[3]+'.'
-    +(!A.chPrize&&A.today<=CH_END?'<br>Las gafas siguen en juego: hay que terminar el Challenge, el 7 mar, con '+CH_WIN+' días en verde o más. Un día en verde sigue pidiendo los 100 contactos y el 80 % de los checks.':'')+'</div>';
+    +(!A.chPrize&&A.today<=CH_END?'<br>Las gafas siguen en juego: hay que terminar el Challenge, el 7 mar, con '+CH_WIN+' días en verde o más. Los 100 contactos ya no son objetivo: un día cuenta en verde con el 80 % del resto de checks.':'')+'</div>';
   else if(i.items.length)al+='<div class="alert bad"><b>'+(i.items.every(x=>x.done)?'PENALIZACIÓN CUMPLIDA':'PENALIZACIÓN PENDIENTE')+'</b>'+i.items.map(x=>x.what).join(' · ')
     +(i.oweC||i.oweV?'<br>Lo que faltó ese día pasó a deuda.':'')+'</div>';
   else if(A.today<START)al+='<div class="alert"><b>PRE-TEMPORADA</b>El Sistema se activa el 2 de enero. Completa los hitos previos en la pestaña Sistema.</div>';
@@ -937,8 +938,8 @@ function updQuest(A){
   // contactos
   setVal($('cInp'),i.c); $('cBar').style.width=Math.min(100,i.c/i.tc*100)+'%';
   $('cGoal').textContent='/ '+i.tc; $('bC100').textContent='Completar '+i.tc;
-  $('cSub').hidden=!i.dc; $('cSub').textContent='Hoy tocan '+i.tc+': '+i.dc+' de deuda + 100 del día';
-  $('q-contacts').classList.toggle('done',i.ck.contacts);
+  $('cSub').hidden=!i.dc&&!i.won; $('cSub').textContent=i.won?'Ya no es objetivo · juego de prospección superado':'Hoy tocan '+i.tc+': '+i.dc+' de deuda + 100 del día';
+  $('q-contacts').classList.toggle('done',!!i.ck.contacts);
   setVal($('rInp'),i.r); setVal($('lInp'),i.l);
   // agencia
   const qa=$('q-agency'); qa.classList.toggle('done',i.ck.agency===true); qa.classList.toggle('off',i.free);
@@ -1097,8 +1098,8 @@ function drawChart(days,A){
   if(max>=130)s+='<text class="lb" x="'+(L-5)+'" y="'+f(y(max)+3)+'" text-anchor="end">'+max+'</text>';
   const stepL=n<=10?1:n<=31?5:10;
   days.forEach((k,i)=>{const d=A.inf[k], x=L+i*iw+(iw-bw)/2;
-    const hgt=d.c>0?Math.max(2,y(0)-y(d.c)):(k<A.ref?2:0);
-    if(hgt)s+='<rect class="'+(d.c>=100?'b-ok':k<A.ref?'b-bad':'b-part')+'" x="'+f(x)+'" y="'+f(y(0)-hgt)+'" width="'+f(bw)+'" height="'+f(hgt)+'"><title>Día '+(IDX[k]+1)+' · '+dlabel(k)+' · '+d.c+' contactos</title></rect>';
+    const hgt=d.c>0?Math.max(2,y(0)-y(d.c)):(k<A.ref&&!d.won?2:0);
+    if(hgt)s+='<rect class="'+(d.c>=100?'b-ok':k<A.ref&&!d.won?'b-bad':'b-part')+'" x="'+f(x)+'" y="'+f(y(0)-hgt)+'" width="'+f(bw)+'" height="'+f(hgt)+'"><title>Día '+(IDX[k]+1)+' · '+dlabel(k)+' · '+d.c+' contactos</title></rect>';
     if(i%stepL===0)s+='<text class="lb" x="'+f(x+bw/2)+'" y="'+(H-7)+'" text-anchor="middle">'+(n<=10?WD[pd(k).getDay()][0]+' '+pd(k).getDate():'D'+(IDX[k]+1))+'</text>';
   });
   el.innerHTML=s+'</svg>';
