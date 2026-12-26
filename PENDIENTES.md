@@ -29,7 +29,7 @@ todas las versiones anteriores; lo que cambió por el camino está en «Historia
 ### Castigo
 
 - **Penalización física por objetivo fallado**, sumadas si fallan varios:
-  contactos → 100 burpees · vídeo → 100 sentadillas (ya no hay 200) · pasos → 5 km corriendo ·
+  contactos → 100 burpees · vídeo → 100 sentadillas por cada vídeo que falte · pasos → 5 km corriendo ·
   lectura → 10 planchas de 1 minuto · clientes → 100 flexiones · IA News → 100 abdominales ·
   CrossFit → 100 burpees si el domingo la semana cierra con menos de 3 sesiones.
 - **Deuda:** solo de contactos y de vídeos. Se acumula, no caduca, no se borra el domingo y no
@@ -80,14 +80,16 @@ todas las versiones anteriores; lo que cambió por el camino está en «Historia
 
 ### Títulos
 
-- «Cazador de clientes»: nivel 1 con el primer cliente nuevo; cada cliente cerrado después
-  sube un nivel.
+Ningún título muestra «nivel 1»: la primera vez sale solo el nombre. El nivel aparece al lado
+desde el nivel 2.
+
+- «Cazador de clientes»: se gana con el primer cliente nuevo; cada cliente cerrado después
+  sube un nivel. El segundo cliente lo deja en nivel 2 y sigue siendo el que gana el juego.
 - «Centurión de los 100»: al completar un 100x100. Sube con cada 100x100 completado. Cerrar
   clientes no lo sube.
-- «Devorador de horas (30x12)»: solo al completar los 30 días seguidos de 12 horas. Sin niveles
-  todavía.
-- Curso de SEO: habrá título al terminarlo, el 4 de febrero. Sin crear: el nombre no está
-  elegido.
+- «Devorador de horas (30x12)»: solo al completar los 30 días seguidos de 12 horas. Sube un
+  nivel con cada Challenge igual que se complete después. Un reto de otro tipo no lo sube.
+- «Forjador de SEO»: al terminar el Curso de SEO, el 4 de febrero de 2027. Sin niveles todavía.
 
 Decisiones de implementación que tomó Claude y Manuel puede cambiar:
 
@@ -100,9 +102,15 @@ Decisiones de implementación que tomó Claude y Manuel puede cambiar:
   no quede deuda ni penalización. **Pendiente de que Manuel lo confirme.**
 - **Si el segundo cliente firma antes del 11 de abril**, «Centurión» tampoco se gana: desde la
   firma no hay 100 contactos que completar. **Pendiente de que Manuel lo confirme.**
-- Los 2 vídeos al día empiezan el día siguiente a la firma, no el mismo día.
-- Con 2 vídeos al día, la penalización por no llegar es 100 sentadillas, falte uno o falten
-  los dos.
+- Los 2 vídeos al día empiezan el día siguiente a la firma, no el mismo día (confirmado por
+  Manuel el 26/12).
+- **Vídeo con cuota de 2 (confirmado por Manuel el 26/12):** 100 sentadillas por cada vídeo de
+  la cuota del día que falte: 100 si falta uno, 200 si faltan los dos. Como lo hecho paga
+  primero la deuda, un vídeo publicado con 2 de deuda no descuenta de los dos del día.
+- **«Forjador de SEO»:** la app lo da cuando el hito «Evento presencial fin Curso SEO» está
+  marcado y la fecha es 4 de febrero o posterior. Es la única marca de fin de curso que hay.
+- Los niveles 2 de «Centurión» y «Devorador» no se pueden alcanzar en esta app: solo hay un
+  100x100 y un Challenge. Queda escrito para la versión siguiente.
 - Si el Challenge se pierde, los días posteriores a la firma dejan de ser «días del Challenge»
   y vuelven a no fallar. El día que lo pierde sí penaliza.
 - La marca de 12 horas no da XP, no penaliza y no entra en el premio diario: solo decide si el
@@ -139,7 +147,8 @@ Historial de cambios de criterio (para no volver a montar algo ya descartado):
 - Segundo cliente: cerraba la app y congelaba la cuenta (25/12) → la app no se cierra (26/12).
 - Vídeo: 2 al día desde el 6 feb con 200 sentadillas → 1 al día en todo el 100x100 (26/12).
 - Challenge: 27 días «en verde» de 30 (90 %) → los 30 días con 12 horas marcadas (26/12).
-- Títulos: descartados el 25/12 → tres títulos definidos el 26/12.
+- Títulos: descartados el 25/12 → tres títulos el 26/12 → cuatro, sin «nivel 1» (26/12).
+- Vídeo con cuota de 2: 100 sentadillas fijas → 100 por cada vídeo que falte (26/12).
 
 ## En decisión
 
@@ -147,8 +156,9 @@ Regla: los premios se deciden juntos antes de programarlos.
 
 - **Generación y modelo de las gafas.**
 - **Coche, circuito y número de vueltas** del premio del día 100.
-- **Nombre del título del Curso de SEO.**
-- **Niveles de «Devorador de horas».**
+- **Grupo «Marketing»** de títulos: la agrupación no está cerrada. Sin crear.
+- **Ruleta u otra animación** cuando un título sube a nivel 2: sin cerrar. Sin programar.
+- **Niveles de «Forjador de SEO».**
 - **Retos de la parte dos** y cómo registrar las 12 horas después de la firma, aparte de la
   marca. Sin programar.
 - Las tres decisiones marcadas arriba como pendientes de confirmar.

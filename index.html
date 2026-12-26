@@ -556,6 +556,7 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
 const START='2027-01-02', END='2027-04-11';       // 100 días exactos
 const CH_START='2027-02-06', CH_END='2027-03-07'; // Challenge: 30 días exactos (feb 2027 tiene 28 días)
 const CH_DAYS=30;                                 // el Challenge solo se completa con los 30 días de 12 horas
+const SEO_END='2027-02-04';                       // fin del Curso SEO: título «Forjador de SEO»
 const AGENCY_ONLY_FROM='2027-02-05';              // el Curso SEO acaba el 4 feb
 const BOOKS=['Deep Work','$100M Offers','$100M Leads','Fanatical Prospecting','Influencia','$100M Money Models'];
 const HITOS=[
@@ -839,7 +840,8 @@ function info(k,t,dc,dv,won,safe,goal){
   const pen=[];                         // [código, penalización, motivo]
   if(!safe){
     if(!won&&!ck.contacts)pen.push(['c',PEN.c,'100 contactos · hechos '+c+' de '+tc]);
-    if(!ck.video)pen.push(['v',PEN.v,'Vídeo IA · publicados '+v+' de '+tv]);
+    // 100 sentadillas por cada vídeo de la cuota del día que falte (cuota de 2 desde la firma del 2.º cliente)
+    if(!ck.video){const mv=Math.min(goal,tv-v); pen.push(['v',(100*mv)+' sentadillas','Vídeo IA · publicados '+v+' de '+tv+(goal>1?' · '+(mv===1?'falta 1 vídeo':'faltan '+mv+' vídeos')+' del día':'')])}
     if(!ck.steps)pen.push(['p',PEN.p,'10.000 pasos sin completar']);
     if(!ck.read)pen.push(['r',PEN.r,'Lectura de 1 h + idea aplicada sin completar']);
     if(ck.agency===false)pen.push(['a',PEN.a,agLabel(k)+' sin completar']);
@@ -1137,8 +1139,8 @@ function renderSys(A){
   h+='<div class="note">Se ganan al cumplir su hito y no entran en la caja diaria. Terminar los 100 días no es ganar el juego.</div></div>';
   const tl=titles(A);
   h+='<div class="win"><div class="win-h"><span class="tag">Títulos</span><span class="sub">'+tl.filter(x=>x[1]).length+' / '+tl.length+'</span></div>';
-  for(const x of tl)h+='<div class="rk tl'+(x[1]?' got':'')+'"><div class="l">'+(x[1]?x[2]||'★':'–')+'</div><div class="d">'+x[0]+'<small>'+x[3]+'</small></div><div class="s">'+(x[1]?(x[2]?'NIVEL '+x[2]:'GANADO'):'PENDIENTE')+'</div></div>';
-  h+='<div class="note">El título del Curso de SEO llegará al terminarlo, el 4 feb. Aún no tiene nombre.</div></div></div>';
+  for(const x of tl)h+='<div class="rk tl'+(x[1]?' got':'')+'"><div class="l">'+(x[1]?x[2]>1&&x[2]||'★':'–')+'</div><div class="d">'+x[0]+'<small>'+x[3]+'</small></div><div class="s">'+(x[1]?(x[2]>1?'NIVEL '+x[2]:'GANADO'):'PENDIENTE')+'</div></div>';
+  h+='</div></div>';
   const nd=HITOS.filter(x=>S.hitos[x[0]]).length;
   h+='<div><div class="win"><div class="win-h"><span class="tag">Hitos puntuales</span><span class="sub">'+nd+' / '+HITOS.length+'</span></div>';
   for(const x of HITOS)h+='<button class="hito'+(S.hitos[x[0]]?' done':'')+'" data-hito="'+x[0]+'"><span class="chk"></span><span class="t">'+esc(x[1])+'<small>'+x[2]+'</small></span></button>';
@@ -1172,11 +1174,13 @@ function notify(title,text){
 }
 /* ============ DÍA FINALIZADO, CAJA DEL PREMIO Y PREMIOS ESPECIALES ============ */
 const spGot=A=>({c1:A.clients>=1,c2:A.clients>=2,ch:A.chPrize,end:A.x100});
-// Títulos: [nombre, conseguido, nivel (0 = sin niveles), cómo se gana]
+// Títulos: [nombre, conseguido, nivel, cómo se gana]. El nivel solo se enseña desde el 2.
+const seoDone=A=>!!S.hitos.seo&&A.today>=SEO_END;
 const titles=A=>[
-  ['Cazador de clientes',A.clients>=1,A.clients,'Empieza con el primer cliente nuevo, en nivel 1. Cada cliente cerrado después sube un nivel.'],
-  ['Centurión de los 100',A.x100,A.x100?1:0,'Se gana al completar un 100x100. Sube con cada 100x100 completado; cerrar clientes no lo sube.'],
-  ['Devorador de horas (30x12)',A.chPrize,0,'Se gana solo al completar los 30 días seguidos de 12 horas.'+(A.chLost?' Challenge perdido.':'')]
+  ['Cazador de clientes',A.clients>=1,A.clients,'Se gana con el primer cliente nuevo. Cada cliente cerrado después sube un nivel.'],
+  ['Centurión de los 100',A.x100,1,'Se gana al completar un 100x100. Sube con cada 100x100 completado; cerrar clientes no lo sube.'],
+  ['Devorador de horas (30x12)',A.chPrize,1,'Se gana solo al completar los 30 días seguidos de 12 horas. Sube con cada Challenge igual que se complete después.'+(A.chLost?' Challenge perdido.':'')],
+  ['Forjador de SEO',seoDone(A),1,'Se gana al terminar el Curso de SEO, el 4 feb. Cuenta al marcar el hito «Evento presencial fin Curso SEO».']
 ];
 function fxDraw(){
   clearTimeout(fxT);
@@ -1218,17 +1222,18 @@ function specials(A){                    // anuncia cada premio especial una vez
   if(ch||FX.sp.length!==n)fxSave();
 }
 function detect(A){
-  const f=A.inf[sel], cur={L:A.lv.L,rank:RANKS.indexOf(A.rank),sel,all:f.prize,cl:A.clients,ch:A.chPrize,lost:A.chLost,x100:A.x100};
+  const f=A.inf[sel], cur={L:A.lv.L,rank:RANKS.indexOf(A.rank),sel,all:f.prize,cl:A.clients,ch:A.chPrize,lost:A.chLost,x100:A.x100,seo:seoDone(A)};
   const box=sel===A.today&&f.prize&&FX.box!==sel;   // día de hoy completo, sin deuda y con la caja sin abrir
   if(prev){
     if(cur.sel===prev.sel&&cur.all&&!prev.all){if(box)fxWait=true;else notify('Daily Quest completada','Día '+(IDX[sel]+1)+' · +'+f.xp+' XP')}
     if(cur.L>prev.L)notify('Level up','Has alcanzado el nivel '+cur.L);
     if(cur.cl>prev.cl&&cur.cl<=2)notify('Boss derrotado','Cliente #'+cur.cl+' cerrado');
     if(cur.cl>=2&&prev.cl<2)notify('Reto superado','2.º cliente firmado · se acaban los 100 contactos');
-    if(cur.cl>prev.cl)notify('Título','«Cazador de clientes» · nivel '+cur.cl);
+    if(cur.cl>prev.cl)notify('Título','«Cazador de clientes»'+(cur.cl>1?' · nivel '+cur.cl:''));
     if(cur.ch&&!prev.ch){notify('Boss derrotado','Challenge 30 días completado');notify('Título','«Devorador de horas (30x12)»')}
     if(cur.lost&&!prev.lost)notify('Challenge perdido','Un día cerró sin las 12 horas');
-    if(cur.x100&&!prev.x100)notify('Título','«Centurión de los 100» · nivel 1');
+    if(cur.x100&&!prev.x100)notify('Título','«Centurión de los 100»');
+    if(cur.seo&&!prev.seo)notify('Título','«Forjador de SEO»');
     if(cur.rank>prev.rank)notify('Rango ascendido','Ahora eres cazador de rango '+A.rank);
   }
   prev=cur;
