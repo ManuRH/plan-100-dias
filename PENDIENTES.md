@@ -59,7 +59,7 @@ todas las versiones anteriores; lo que cambió por el camino está en «Historia
 - Completar el 100x100 el 11 de abril → una experiencia de vueltas con un superdeportivo en
   un circuito. Completar el 100x100 es hacer los 100 contactos cada día durante los 100 días:
   un día fallado lo pierde, aunque esos contactos se paguen después y el 11 de abril no quede
-  deuda. Pide lo mismo que «Centurión de los 100». Coche, circuito y vueltas sin decidir. No es ganar el juego. Si el segundo
+  deuda. Pide lo mismo que «Centurión de los 100». Coche, circuito y vueltas sin decidir. Si el segundo
   cliente firma antes del 11 de abril, este premio no se suma a la Bambu Lab.
 
 ### Challenge
@@ -67,11 +67,12 @@ todas las versiones anteriores; lo que cambió por el camino está en «Historia
 - Trabajar 12 horas al día durante 30 días, del 6 de febrero al 7 de marzo de 2027.
 - Manuel marca cada día si cumplió las 12 horas. La app no cuenta las horas de otra forma.
 - Un solo día con menos de 12 horas lo da por perdido. Ya no vale el 90 %.
-- Dos marcas por día: «12 horas hechas» y «No cumplí las 12 horas».
-  - Un día cerrado sin marca deja el Challenge perdido, pero se puede corregir después: si se
-    hicieron las 12 horas y se olvidó apuntarlas, marcarlo lo recupera.
-  - «No cumplí» es definitivo: pide confirmación, no se puede deshacer y ese día ya no se
-    puede marcar como hecho.
+- Una sola marca por día: «12 horas hechas». No hay botón «No cumplí» ni ninguna marca
+  definitiva.
+  - Un día cerrado sin la marca deja el Challenge perdido, pero se puede corregir después: si
+    se hicieron las 12 horas y se olvidó apuntarlas, marcarlo lo recupera.
+  - Un «No cumplí» guardado con la versión anterior cuenta como día sin marca: Challenge
+    perdido, y ese día se puede corregir.
 - La marca no da XP y no entra en el premio diario.
 - Si se pierde, solo se para el Challenge: el 100x100 sigue. Sin gafas, sin título y sin rango B.
 - Se hace igual si el segundo cliente firma antes del 6 de febrero, y sigue si firma dentro.
@@ -82,7 +83,14 @@ todas las versiones anteriores; lo que cambió por el camino está en «Historia
 ### Segundo cliente
 
 - Termina solo los 100 contactos y gana el juego de prospección. La app no se cierra.
-- Los 100 contactos dejan de ser objetivo. No hay deuda nueva de contactos.
+- Los 100 contactos dejan de ser objetivo. No hay deuda nueva de contactos y la que hubiera
+  se borra al firmar.
+- El día de la firma los contactos siguen contando como antes de este cambio: sin
+  penalización, y si se hacen 100 suman su check y su XP.
+- Desde el día siguiente a la firma el check de contactos no se muestra, y hacer contactos no
+  suma check ni XP.
+- Las penalizaciones físicas de contactos generadas antes de la firma se siguen debiendo: son
+  el castigo por haber fallado, no la deuda.
 - El día de la firma sigue siendo de 1 vídeo. Los 2 al día empiezan al día siguiente.
 - Pasos, lectura, IA News, clientes actuales y CrossFit siguen con su castigo.
 - Los vídeos siguen con su castigo y su deuda, todos los días, dentro y fuera del Challenge.
@@ -117,8 +125,15 @@ Decisiones de implementación que tomó Claude y Manuel puede cambiar:
 - **«Forjador de SEO»:** tiene su propia marca en la ventana de títulos, «Curso de SEO
   terminado y todos los ejercicios entregados». Se puede pulsar desde el 4 de febrero. El
   hito del evento presencial no lo da. No cuenta en el número de hitos.
-- **«No cumplí» del Challenge:** la app no puede saber si las 12 horas se hicieron. Lo único
-  que impide es marcar como hecho un día ya marcado como no cumplido.
+- **Challenge:** la app no puede saber si las 12 horas se hicieron; depende de quien la usa.
+- **Día de la firma del segundo cliente:** «los contactos de ese día siguen contando como
+  hasta ahora» se ha leído como «como lo hacía la app»: sin penalización de contactos ese día
+  y, con 100 hechos, check y +50 XP.
+- **Respuestas y llamadas agendadas:** van dentro de la tarjeta de contactos, así que desde el
+  día siguiente a la firma tampoco se ven.
+- **Texto del premio de las vueltas:** se quitó «no es ganar el juego» del aviso del premio y
+  también la frase «Terminar los 100 días no es ganar el juego» de la nota bajo la lista de
+  premios especiales.
 - Los 2 vídeos al día empiezan el día siguiente a la firma, no el mismo día (confirmado por
   Manuel el 26/12).
 - **Vídeo con cuota de 2 (confirmado por Manuel el 26/12):** 100 sentadillas por cada vídeo de
@@ -128,7 +143,6 @@ Decisiones de implementación que tomó Claude y Manuel puede cambiar:
   100x100 y un Challenge. Queda escrito para la versión siguiente.
 - Con el Challenge perdido por un día sin marca, los días siguientes no se pueden marcar hasta
   corregir ese día.
-- Después de la firma, hacer 100 contactos sigue sumando su check y sus +50 XP, como CrossFit.
 - Las penalizaciones de días anteriores a la firma que sigan sin cumplir se siguen debiendo.
 - Quitar un cliente con el botón − reabre las reglas de prospección y devuelve su premio y su
   nivel de título a como estaban.
@@ -165,7 +179,10 @@ Historial de cambios de criterio (para no volver a montar algo ya descartado):
 - Premio del día 100: sin deuda ni penalizaciones el 11 abr → sin deuda de contactos el 11 abr
   → 100 contactos cada día, igual que «Centurión» (26/12).
 - «Forjador de SEO»: hito del evento presencial → marca propia de curso y ejercicios (26/12).
-- Challenge: una marca → dos marcas, «hechas» y «no cumplí» definitiva (26/12).
+- Challenge: una marca → dos marcas, «hechas» y «no cumplí» definitiva (26/12) → otra vez una
+  sola marca, sin nada definitivo (26/12).
+- Contactos tras la firma: sumaban check y XP si se hacían → desde el día siguiente a la
+  firma el check no se muestra y no suman nada (26/12).
 
 ## En decisión
 

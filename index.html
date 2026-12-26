@@ -292,7 +292,6 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
 .alert.won b{color:var(--ok)}
 .alert.ch .btn{border-color:var(--ch);background:rgba(120,60,220,.28);color:#fff}
 .alert.ch .btn.on{border-color:var(--ok);background:rgba(53,242,163,.16);color:var(--ok)}
-.alert.ch .btn.no{border-color:var(--dim);background:none;color:var(--dim);margin-top:8px}
 .alert.ch.lost{border-color:var(--dim);background:rgba(123,151,185,.1);color:var(--dim)}
 .rk.tl{color:var(--ch)}
 .q-prize{margin-top:10px;padding:10px 12px;border:1px solid rgba(123,151,185,.35);font-size:12px;line-height:1.4;color:var(--dim)}
@@ -581,7 +580,7 @@ const SPECIAL=[
   ['c1','Primer cliente nuevo','Un Kindle','de unos 450 €'],
   ['c2','Segundo cliente nuevo · juego de prospección superado','Una Bambu Lab','de unos 750 €'],
   ['ch','Challenge completado · los 30 días con 12 horas','Unas Meta Ray-Ban o unas Meta Oakley','generación y modelo por decidir'],
-  ['end','Completar el 100x100 el 11 abr · los 100 contactos cada uno de los 100 días','Una experiencia de vueltas con un superdeportivo en un circuito','coche, circuito y vueltas por decidir']
+  ['end','Completar el 100x100 · los 100 contactos cada día durante los 100 días, sin haber firmado antes el 2.º cliente','Una experiencia de vueltas con un superdeportivo en un circuito','coche, circuito y vueltas por decidir']
 ];
 const spOf=c=>SPECIAL.find(p=>p[0]===c);
 const spLc=c=>{const t=spOf(c)[2];return t[0].toLowerCase()+t.slice(1)};   // «un Kindle», para mitad de frase
@@ -618,8 +617,7 @@ const STATMAX={ventas:DAYS.reduce((s,k)=>s+50+(isFree(k)?0:20),0),creacion:2000,
 function normDay(d){
   const n={c:num(d.c),r:num(d.r),l:num(d.l),v:num(d.v),ag:!!d.ag,news:!!d.news,tr:!!d.tr,rd:!!d.rd,idea:String(d.idea||'').slice(0,140)};
   if(d.ps)n.ps=true;
-  if(d.h12===-1)n.h12=-1;                // Challenge: día marcado como no cumplido (definitivo)
-  else if(d.h12)n.h12=true;              // Challenge: 12 horas hechas, marcadas a mano
+  if(d.h12&&d.h12!==-1)n.h12=true;       // Challenge: 12 horas hechas, marcadas a mano. Un «no cumplí» antiguo (-1) cuenta como día sin marca
   if(typeof d.pn==='string'){const p=d.pn.replace(/[^cvpraxn]/g,'').slice(0,12);if(p)n.pn=p}   // penalizaciones ya cumplidas de ese día
   if(Number.isInteger(d.book)&&d.book>=0&&d.book<BOOKS.length)n.book=d.book;
   return n;
@@ -821,18 +819,19 @@ function cfWeek(k){                     // sesiones de CrossFit de la semana de 
 }
 /* dc, dv = deuda de contactos y de vídeos con la que empieza el día. Lo hecho paga primero la deuda
    más antigua y después lo del día, así que el día se cumple al llegar a deuda + meta.
-   won = 2.º cliente ya firmado: los 100 contactos dejan de ser objetivo.
+   won = 2.º cliente ya firmado (día de la firma incluido): los 100 contactos dejan de ser objetivo y su deuda se borra.
+   off = desde el día siguiente a la firma: el check de contactos no existe; hacer contactos no da check ni XP.
    Tras la firma el resto del daily sigue con su castigo, y los vídeos con su castigo y su deuda.
    goal = vídeos del día: 1 durante el 100x100, 2 desde el día siguiente a la firma del 2.º cliente.
    gate = queda deuda sin pagar ese día: el Sistema sigue en rojo y ni el daily ni el premio cuentan hasta saldarla.
           El resto de objetivos sí se pueden marcar, y el que se marca no tiene penalización.
    prize = premio del día: todos los objetivos que aplican cumplidos (con deuda no puede darse). */
-function info(k,t,dc,dv,won,goal){
+function info(k,t,dc,dv,won,goal,off){
   const d=S.days[k]||{}, free=isFree(k);
   const c=d.c||0,r=d.r||0,l=d.l||0,v=d.v||0;
   const tc=100+dc, tv=goal+dv;
-  // desde la firma del 2.º cliente los 100 contactos dejan de ser objetivo: solo cuentan si se hacen, como CrossFit
-  const ck={contacts:won?(c>=100?true:null):c>=tc,agency:free?null:!!d.ag,video:v>=tv,news:!!d.news,train:d.tr?true:null,steps:!!d.ps,read:!!d.rd&&!!(d.idea||'').trim()};
+  // el día de la firma los contactos siguen contando si se hacen (sin penalización); desde el día siguiente no hay check
+  const ck={contacts:off?null:won?(c>=100?true:null):c>=tc,agency:free?null:!!d.ag,video:v>=tv,news:!!d.news,train:d.tr?true:null,steps:!!d.ps,read:!!d.rd&&!!(d.idea||'').trim()};
   let done=0,total=0; for(const x in ck){if(ck[x]===null)continue;total++;if(ck[x])done++}
   const st={ventas:(ck.contacts?50:0)+(ck.agency?20:0),creacion:ck.video?20:0,cuerpo:(ck.train?10:0)+(ck.steps?10:0),mente:ck.read?10:0};
   const xp=st.ventas+st.creacion+st.cuerpo+st.mente+(ck.news?5:0);
@@ -851,7 +850,7 @@ function info(k,t,dc,dv,won,goal){
   if(ck.agency===false)pen.push(['a',PEN.a,agLabel(k)+' sin completar']);
   if(!ck.news)pen.push(['n',PEN.n,'IA News sin revisar']);
   const needC=won?0:Math.max(0,dc-c), needV=Math.max(0,dv-v);
-  return {k,d,c,r,l,v,goal,free,ck,done,total,st,xp,green,any,status,won,closed:false,dc,dv,tc,tv,pen,items:[],
+  return {k,d,c,r,l,v,goal,free,ck,done,total,st,xp,green,any,status,won,off:!!off,closed:false,dc,dv,tc,tv,pen,items:[],
     needC,needV,gate:needC>0||needV>0,prize:done===total,
     oweC:won?0:Math.max(0,tc-c),oweV:Math.max(0,tv-v)};
 }
@@ -866,19 +865,19 @@ function rankReqs(A){return [
 ]}
 function agg(){
   const t=today(), W=S.clients.length>1?S.clients.slice().sort()[1]:null;   // W = día en que se firmó el 2.º cliente: el juego de prospección termina ahí, la app sigue abierta
-  const A={today:t,won:W,xp:0,st:{ventas:0,creacion:0,cuerpo:0,mente:0},c:0,r:0,l:0,v:0,d100:0,chDone:0,chLost:null,chFinal:false,fails:[],inf:{},cnt:{ok:0,part:0,fail:0},pend:[]};
+  const A={today:t,won:W,xp:0,st:{ventas:0,creacion:0,cuerpo:0,mente:0},c:0,r:0,l:0,v:0,d100:0,chDone:0,chLost:null,fails:[],inf:{},cnt:{ok:0,part:0,fail:0},pend:[]};
   let dc=0,dv=0,sc=null,sv=null,lost=null;   // lost = primer día del Challenge que cerró sin las 12 horas marcadas
   for(const k of DAYS){
     const won=!!W&&k>=W, live=inCh(k)&&!lost;   // live = día de un Challenge que sigue vivo
     // La app no se cierra al 2.º cliente: solo terminan los 100 contactos y su deuda. El resto del daily sigue
     // con su castigo, y los vídeos con su castigo y su deuda, dentro y fuera del Challenge.
     if(won)dc=0;
-    const i=info(k,t,dc,dv,won,W&&k>W?2:1); A.inf[k]=i; A.xp+=i.xp; for(const s in A.st)A.st[s]+=i.st[s];
+    const i=info(k,t,dc,dv,won,W&&k>W?2:1,!!W&&k>W); A.inf[k]=i; A.xp+=i.xp; for(const s in A.st)A.st[s]+=i.st[s];
     A.c+=i.c;A.r+=i.r;A.l+=i.l;A.v+=i.v; if(i.ck.contacts)A.d100++;
-    i.live=live; i.h12=!!i.d.h12&&i.d.h12!==-1; i.h12no=i.d.h12===-1;
-    // Un solo día sin las 12 horas pierde el Challenge. Marcado como no cumplido es definitivo;
-    // cerrado sin marca se puede corregir después, por si se hicieron y no se apuntaron.
-    if(live){if(i.h12)A.chDone++;else if(i.h12no||k<t){lost=k;A.chFinal=i.h12no}}
+    i.live=live; i.h12=!!i.d.h12&&i.d.h12!==-1;   // un «no cumplí» guardado de antes (-1) es un día sin marca
+    // Un solo día cerrado sin la marca de 12 horas pierde el Challenge. Ninguna marca es definitiva:
+    // si se hicieron y no se apuntaron, marcar ese día después lo recupera.
+    if(live){if(i.h12)A.chDone++;else if(k<t)lost=k}
     if(i.status==='fail')A.fails.push(k); if(A.cnt[i.status]!==undefined)A.cnt[i.status]++;
     if(k===W)A.snap={c:A.c,v:A.v,xp:A.xp};   // la cuenta del día de la firma
     if(k===t){sc=dc;sv=dv;dc=Math.max(0,dc-i.c);dv=Math.max(0,dv-i.v)}   // los días futuros solo arrastran la deuda que hoy sigue sin pagar
@@ -953,14 +952,11 @@ function updQuest(A){
     al+='<div class="alert bad"><b>DEUDA PRIMERO</b>'+(nd.length===1&&(i.needC===1||i.needV===1)?'Falta ':'Faltan ')+nd.join(' y ')+' de deuda. El Sistema sigue en rojo hasta saldarla y, mientras tanto, el daily y el premio de este día no cuentan. El resto de objetivos se puede marcar. Lo que apuntes paga primero la deuda más antigua.</div>'}
   if(inCh(sel)){
     const n=diff(CH_START,sel)+1, L=A.chLost, nx=i.won?' Sin prospección, las 12 horas van al objetivo siguiente: leer sobre IA o sobre el negocio de la comunidad de Skool, cursos de IA para hacer los vídeos, o hacer vídeos de IA.':'';
-    const why=A.chFinal?'se marcó como no cumplido':'cerró sin las 12 horas';
-    if(L&&sel>L)al+='<div class="alert ch lost"><b>CHALLENGE PERDIDO</b>El día '+(diff(CH_START,L)+1)+' ('+dlabel(L)+') '+why+'. Solo se para el Challenge: el 100x100 sigue. Sin gafas, sin título y sin rango B.</div>';
-    else if(i.h12no)al+='<div class="alert ch lost"><b>CHALLENGE PERDIDO · DÍA '+n+' / 30</b>Este día se marcó como no cumplido y no se puede cambiar. Solo se para el Challenge: el 100x100 sigue. Sin gafas, sin título y sin rango B.</div>';
+    if(L&&sel>L)al+='<div class="alert ch lost"><b>CHALLENGE PERDIDO</b>El día '+(diff(CH_START,L)+1)+' ('+dlabel(L)+') cerró sin las 12 horas. Solo se para el Challenge: el 100x100 sigue. Sin gafas, sin título y sin rango B.</div>';
     else if(sel>A.today)al+='<div class="alert ch"><b>CHALLENGE 30 DÍAS · DÍA '+n+' / 30</b>12 horas de trabajo, sin días libres. Las 12 horas se marcan ese día.</div>';
     else al+='<div class="alert ch"><b>CHALLENGE 30 DÍAS · DÍA '+n+' / 30</b>12 horas de trabajo, sin días libres. Un solo día con menos de 12 horas pierde el Challenge.'+nx
       +(L===sel?'<br>Este día cerró sin la marca y el Challenge está perdido. Márcalo como hecho solo si hiciste las 12 horas y se te olvidó apuntarlo.':sel===A.today&&!i.h12?'<br>Si hoy cierra sin marcar, el Challenge se pierde.':'')
-      +'<button class="btn'+(i.h12?' on':'')+'" data-act="h12">'+(i.h12?'12 horas hechas':'Marcar las 12 horas de este día')+'</button>'
-      +(i.h12?'':'<button class="btn no" data-act="h12no">No cumplí las 12 horas</button>')+'</div>';
+      +'<button class="btn'+(i.h12?' on':'')+'" data-act="h12">'+(i.h12?'12 horas hechas':'Marcar las 12 horas de este día')+'</button></div>';
   }
   if(al!==alertCache){$('qAlert').innerHTML=al;alertCache=al}
   document.querySelectorAll('#tab-quest .q').forEach(q=>{q.inert=i.closed});
@@ -968,7 +964,7 @@ function updQuest(A){
   setVal($('cInp'),i.c); $('cBar').style.width=Math.min(100,i.c/i.tc*100)+'%';
   $('cGoal').textContent='/ '+i.tc; $('bC100').textContent='Completar '+i.tc;
   $('cSub').hidden=!i.dc&&!i.won; $('cSub').textContent=i.won?'Ya no es objetivo · juego de prospección superado':'Hoy tocan '+i.tc+': '+i.dc+' de deuda + 100 del día';
-  $('q-contacts').classList.toggle('done',!!i.ck.contacts);
+  $('q-contacts').classList.toggle('done',!!i.ck.contacts); $('q-contacts').hidden=i.off;   // desde el día siguiente a la firma el check no se enseña
   setVal($('rInp'),i.r); setVal($('lInp'),i.l);
   // agencia
   const qa=$('q-agency'); qa.classList.toggle('done',i.ck.agency===true); qa.classList.toggle('off',i.free);
@@ -1043,7 +1039,7 @@ function bosses(A){
   const won=A.chPrize, L=A.chLost, pre=A.today<CH_START;
   b.push({n:'Challenge 30 días',ch:1,dead:won,lock:!!L||pre&&!A.chDone,hp:(CH_DAYS-A.chDone)/CH_DAYS*100,t:L?'PERDIDO':A.chDone+' / '+CH_DAYS,
     s:won?'DERROTADO · rango B y título «Devorador de horas» · premio: '+spLc('ch')
-      :L?'El día '+(diff(CH_START,L)+1)+' ('+dlabel(L)+') '+(A.chFinal?'se marcó como no cumplido':'cerró sin las 12 horas')+' · sin gafas, título ni rango B · el 100x100 sigue'
+      :L?'El día '+(diff(CH_START,L)+1)+' ('+dlabel(L)+') '+'cerró sin las 12 horas · sin gafas, título ni rango B · el 100x100 sigue'
       :pre?'Aparece el 6 feb · se derrota con los 30 días de 12 horas, sin fallar ninguno':'Marca cada día las 12 horas · un solo día por debajo lo pierde'});
   return b;
 }
@@ -1145,7 +1141,7 @@ function renderSys(A){
   const off={ch:A.chLost?'Challenge perdido: sin gafas':'',end:A.won&&A.won<=END?'no se suma: el 2.º cliente firmó antes del 11 abr':''};
   SPECIAL.forEach((p,n)=>{const o=!sg[p[0]]&&off[p[0]];
     h+='<div class="rk pz'+(sg[p[0]]?' got':'')+'"><div class="l">'+(n+1)+'</div><div class="d">'+p[2]+'<small>'+p[1]+' · '+p[3]+(o?' · '+o:'')+'</small></div><div class="s">'+(sg[p[0]]?'GANADO':o?'FUERA':'PENDIENTE')+'</div></div>'});
-  h+='<div class="note">Se ganan al cumplir su hito y no entran en la caja diaria. Terminar los 100 días no es ganar el juego.</div></div>';
+  h+='<div class="note">Se ganan al cumplir su hito y no entran en la caja diaria.</div></div>';
   const tl=titles(A);
   h+='<div class="win"><div class="win-h"><span class="tag">Títulos</span><span class="sub">'+tl.filter(x=>x[1]).length+' / '+tl.length+'</span></div>';
   for(const x of tl)h+='<div class="rk tl'+(x[1]?' got':'')+'"><div class="l">'+(x[1]?x[2]>1&&x[2]||'★':'–')+'</div><div class="d">'+x[0]+'<small>'+x[3]+'</small></div><div class="s">'+(x[1]?(x[2]>1?'NIVEL '+x[2]:'GANADO'):'PENDIENTE')+'</div></div>';
@@ -1199,7 +1195,7 @@ function fxDraw(){
   const card=(tag,sub,title,body)=>'<div class="win mwin gold"><div class="win-h"><span class="tag">'+tag+'</span><span class="sub">'+sub+'</span></div><h2>'+title+'</h2><div class="mbody">'+body+'</div><div class="mbtns"><button class="btn pri" data-fx="close">Aceptar</button></div></div>';
   let h;
   if(s.type==='sp'){const p=spOf(s.code);
-    h=card('Premio especial','Hito cumplido',p[2],p[1]+' · '+p[3]+'.'+(s.code==='c2'?'<br>Juego de prospección del 100x100 superado: se acaban los 100 contactos. La app sigue abierta.':s.code==='end'?'<br>No es ganar el juego: eso solo lo da el segundo cliente.':''))}
+    h=card('Premio especial','Hito cumplido',p[2],p[1]+' · '+p[3]+'.'+(s.code==='c2'?'<br>Juego de prospección del 100x100 superado: se acaban los 100 contactos. La app sigue abierta.':''))}
   else if(s.stage==='win'){const f=LA.inf[s.k];
     h='<div class="fx-c"><div class="fx-k">Daily Quest completada</div><div class="fx-line"></div><div class="fx-t">Día finalizado</div><div class="fx-line"></div>'
       +'<div class="fx-s">Día '+(IDX[s.k]+1)+' · '+f.done+'/'+f.total+' objetivos · +'+f.xp+' XP · sin deuda</div></div>';
@@ -1297,7 +1293,7 @@ function buildCSV(A){
   const rows=[['dia','fecha','dia_semana','challenge','contactos','contactos_tocaban','respuestas','llamadas','agencia','videos_ia','videos_tocaban','ia_news','crossfit','pasos_10000','lectura','libro','idea_aplicada','checks_hechos','checks_totales','xp','estado','penalizacion','penalizacion_cumplida','premio','challenge_12h']];
   DAYS.forEach((k,i)=>{const f=A.inf[k],d=f.d;
     rows.push([i+1,k,WD[pd(k).getDay()],inCh(k)?1:0,f.c,f.tc,f.r,f.l,f.free?'libre':f.ck.agency?1:0,f.v,f.tv,d.news?1:0,d.tr?1:0,d.ps?1:0,d.rd?1:0,q(d.rd?BOOKS[bookFor(k)]:''),q(d.idea||''),f.done,f.total,f.xp,est[f.status],
-      q(f.items.map(x=>x.what).join(' + ')),f.items.length?(f.items.every(x=>x.done)?1:0):'',f.prize?1:0,inCh(k)?(d.h12===-1?-1:d.h12?1:0):''])});
+      q(f.items.map(x=>x.what).join(' + ')),f.items.length?(f.items.every(x=>x.done)?1:0):'',f.prize?1:0,inCh(k)?(d.h12&&d.h12!==-1?1:0):''])});
   return '\ufeff'+rows.map(r=>r.join(';')).join('\r\n');
 }
 function importFile(file){
@@ -1337,15 +1333,9 @@ document.addEventListener('click',async e=>{
   switch(ds.act){
     case 'c100':{const tc=LA.inf[sel].tc,d=D();d.c=Math.max(d.c||0,tc);commit();break}
     case 'vtg':{const tv=LA.inf[sel].tv,d=D();d.v=(d.v||0)>=tv?0:tv;commit();break}
-    case 'h12': case 'h12no':{const L=LA.chLost;   // solo días del Challenge ya llegados, con el Challenge vivo y sin marca definitiva
-      if(!inCh(sel)||sel>LA.today||L&&sel>L||(S.days[sel]||{}).h12===-1)break;
-      if(ds.act==='h12'){const d=D(); if(d.h12)delete d.h12;else d.h12=true; commit(); break}
-      if((S.days[sel]||{}).h12)break;
-      const k=sel;
-      modal({kind:'bad',tag:'Challenge',title:'¿Marcar el día '+(diff(CH_START,k)+1)+' como no cumplido?',
-        html:'El Challenge queda perdido: sin gafas, sin título y sin rango B. El 100x100 sigue.<br><b>No se puede deshacer.</b>',
-        buttons:[{label:'Cancelar',pri:1},{label:'No cumplí las 12 horas',fn:()=>{const d=S.days[k]||(S.days[k]={}); d.h12=-1; commit()}}]});
-      break}
+    case 'h12':{const L=LA.chLost;   // solo días del Challenge ya llegados; con el Challenge perdido, solo hasta el día que lo perdió
+      if(!inCh(sel)||sel>LA.today||L&&sel>L)break;
+      const d=D(); if(d.h12&&d.h12!==-1)delete d.h12;else d.h12=true; commit(); break}
     case 'box':if(LA.inf[sel].prize&&sel===LA.today)fxPush({id:'day',type:'day',stage:'box',k:sel});break;
     case 'unfix':fix=false;go(clampDay(today()),true);break;
     case 'prev':if(sel>START)go(addDays(sel,-1));break;
