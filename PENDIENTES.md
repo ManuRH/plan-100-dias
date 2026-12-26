@@ -2,7 +2,7 @@
 
 Lista de lo que **no** está montado, para retomarlo si el sistema funciona y se amplía a otros
 roadmaps. Decidido el 25/12/2026: antes del 2 de enero solo se montan el castigo (hecho) y la
-recompensa diaria (sin decidir); todo lo demás espera aquí.
+recompensa (hecha el 26/12/2026: premio diario y premios especiales); todo lo demás espera aquí.
 
 Regla para sacar algo de esta lista: tiene que hacer que se produzca más, no solo que la app
 se parezca más a la serie.
@@ -13,7 +13,8 @@ se parezca más a la serie.
   lectura) y XP, niveles, 4 estadísticas automáticas (Ventas, Creación,
   Cuerpo, Mente), rangos E–S por resultados reales, 2 jefes (clientes) y el Challenge de 30 días.
 - Sincronización entre dispositivos con Supabase.
-- Recompensa actual: solo XP, que no desbloquea nada.
+- Recompensa: premio diario con animación y caja, y tres premios especiales por hito (detalle
+  más abajo). El XP sigue sin desbloquear nada.
 
 ### Castigo (decidido y montado el 25/12/2026)
 
@@ -44,9 +45,28 @@ se parezca más a la serie.
   estadísticas) queda congelada en ese día. Los días posteriores no cuentan y no se pueden
   editar. La app ha cumplido su función: lo siguiente es una versión nueva con el plan 2 y el
   roadmap, no seguir con esta.
-- **Sin decidir:** qué se gana al superar el reto (rango S, título tipo «cold outreach
+- **Sin decidir:** el rango o título por superar el reto (rango S, título tipo «cold outreach
   conseguido» u otra cosa). Manuel dijo «ya hablaremos». Hoy la app da rango S al segundo
-  cliente; es provisional.
+  cliente; es provisional. El premio material del segundo cliente sí está decidido (abajo).
+
+### Premio (especificado por Manuel el 26/12/2026 y montado ese día)
+
+- **Premio diario:** hasta 1 hora de series, como máximo 2 o 3 capítulos, después de la
+  lectura. El capítulo que ya se ve en la cena no es el premio: el premio es seguir después de
+  cenar. Solo lo hay si se cumplen todos los objetivos del daily de ese día, IA News incluido,
+  y no queda deuda de contactos ni de vídeos. Si el día falla se puede ver el capítulo de la
+  cena, pero no se sigue. No ver esas series extra no es el castigo: el castigo sigue siendo la
+  penalización física.
+- **Cierre visible:** con el daily completo y sin deuda sale la animación «Día finalizado» y,
+  después, la caja del premio; dentro está la hora de series. Si falta algo o hay deuda, no hay
+  animación ni caja.
+- **Premios especiales** (se enseñan al cumplirse su hito, no van en la caja diaria):
+  primer cliente nuevo → un Kindle, de unos 450 € · segundo cliente nuevo → una Bambu Lab, de
+  unos 750 € (cierra la app y gana el juego; no puede ser menor que el del primer cliente) ·
+  Challenge de 30 días completado con la regla que ya existía (al menos el 90 % de los días) →
+  unas Meta Ray-Ban o unas Meta Oakley, generación y modelo sin decidir.
+- **Terminar los 100 días:** su premio está sin decidir y no está montado. Terminar los 100
+  días no es ganar el juego, salvo que estén cerrados los 2 clientes nuevos.
 
 Decisiones de implementación que tomó Claude y Manuel puede cambiar:
 
@@ -68,19 +88,36 @@ Decisiones de implementación que tomó Claude y Manuel puede cambiar:
   pagar) y también respuestas y llamadas, que van en la misma tarjeta.
 - Al mirar un día futuro, la deuda que se enseña es la que hoy sigue sin pagar, no una
   previsión de lo que faltará si hoy cierra mal.
+- La animación y la caja solo salen en el día de hoy. Un día pasado completo enseña «Premio del
+  día · ganado» sin caja, porque esa hora ya pasó.
+- La caja se abre tocándola. «Abrirla luego» la deja en la tarjeta del daily. Que la caja ya
+  esté abierta se guarda solo en ese dispositivo: en el otro vuelve a salir cerrada.
+- Si después de completar el día se desmarca algo, el premio y la caja desaparecen. Al volver a
+  completarlo, si la caja ya se abrió ese día, no se repite la animación.
+- Con el teclado abierto (escribiendo la idea o los contactos) la animación espera a que se
+  cierre.
+- Los tres premios especiales se ven desde el principio en la pestaña Sistema, como pendientes
+  o ganados. Al cumplirse el hito sale además un aviso a pantalla completa, una vez por
+  dispositivo. Con la app bloqueada por penalizaciones, el aviso espera al desbloqueo.
+- El premio del Challenge se gana al llegar a 27 días en verde, que es la regla que ya daba el
+  rango B. Puede ocurrir antes del 7 de marzo. Día en verde: los contactos que tocaban (deuda
+  incluida) y al menos el 80 % de los checks.
+- Si el segundo cliente se firma antes de llegar a esos 27 días, el reto se cierra y el premio
+  del Challenge ya no se puede ganar. **Pendiente de que Manuel lo confirme o lo cambie.**
+- Quitar un cliente con el botón − devuelve su premio especial a pendiente.
+- Pasado el día 100 sin los dos clientes, la cabecera dice «100 días · reto no superado»
+  (antes decía «Plan completado», que se leía como victoria).
+- La app no puede comprobar si se ven series o no: el premio diario depende de quien la usa.
 
 ## En decisión
 
 Regla: los premios se deciden juntos antes de programarlos.
 
-- **Recompensa diaria.** Decidido el 25/12/2026 y montado: el premio es estricto. Solo hay
-  premio el día en que se cumplen todos los objetivos que aplican, IA News incluido, y sin
-  deuda de contactos ni de vídeos. La app enseña «Premio del día · ganado / no» y lo exporta
-  en el CSV. CrossFit no entra salvo el día en que se marca (no es diario).
-  **Sin decidir y sin montar:** el tipo de premio y la lista. Opciones sobre la mesa: caja al
-  azar con premios reales de una lista propia, premio fijo escrito cada mañana, monedas
-  canjeables por premios mayores, o premio dentro del juego. Perder el premio no es el
-  castigo: el castigo es la penalización física.
+- **Premio de terminar los 100 días.** Sin decidir y sin montar.
+- **Generación y modelo de las gafas** del premio del Challenge (Meta Ray-Ban o Meta Oakley).
+- **Rango o título por superar el reto.** Sin decidir («ya hablaremos»).
+- La recompensa diaria y los premios especiales ya están decididos y montados (sección
+  «Premio»). CrossFit no entra en el premio diario salvo el día en que se marca (no es diario).
 
 ## Pendiente, mecánicas de la serie sin montar
 
@@ -112,6 +149,8 @@ Regla: los premios se deciden juntos antes de programarlos.
 - Uso sin conexión en el iPhone.
 - La barra inferior corregida, vista en el iPhone.
 - La pantalla de bloqueo y el check de pasos vistos en el iPhone (probados solo en el ordenador).
+- La animación de día finalizado, la caja y los avisos de premio especial vistos en el iPhone
+  (probados solo en el ordenador, con fechas simuladas).
 - El bloqueo con sesión iniciada: espera a la primera descarga de datos antes de bloquear.
 
 ## Referencia

@@ -269,7 +269,7 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
 .mwin.bad .btn{border-color:var(--bad);background:rgba(255,59,92,.2);box-shadow:none}
 @keyframes fade{from{opacity:0}}
 @keyframes pop{from{opacity:0;transform:scale(.94)}}
-#toasts{position:fixed;z-index:70;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px}
+#toasts{position:fixed;z-index:90;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px}
 .toast{background:rgba(6,18,40,.97);border:1px solid var(--neon2);padding:10px 16px;box-shadow:0 0 24px var(--glow);text-align:center;animation:tin .3s var(--ease);max-width:420px;width:100%}
 .toast b{display:block;font:700 13px var(--fh);letter-spacing:.2em;color:var(--neon2);text-shadow:0 0 10px var(--glow)}
 .toast span{font-size:13px}
@@ -284,8 +284,47 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
 .alert .btn{display:block;width:100%;margin-top:8px;border-color:var(--bad);background:rgba(255,59,92,.2)}
 .alert.won{border-color:var(--ok);background:rgba(53,242,163,.1);color:#c9ffe9}
 .alert.won b{color:var(--ok)}
-.q-prize{margin-top:10px;font:600 12px/1.3 var(--fh);letter-spacing:.12em;text-transform:uppercase;opacity:.65}
-.q-prize.got{opacity:1;color:var(--ok)}
+.q-prize{margin-top:10px;padding:10px 12px;border:1px solid rgba(123,151,185,.35);font-size:12px;line-height:1.4;color:var(--dim)}
+.q-prize b{display:block;font:700 12px/1.3 var(--fh);letter-spacing:.14em;text-transform:uppercase}
+.q-prize small{display:block;font-size:12px;margin-top:3px}
+.q-prize.got{border-color:var(--warn);background:rgba(255,201,74,.08);color:#ffe9b0;box-shadow:0 0 16px rgba(255,201,74,.2)}
+.q-prize.got b{color:var(--warn);text-shadow:0 0 10px rgba(255,201,74,.45)}
+.q-prize .btn{display:block;width:100%;margin-top:8px;border-color:var(--warn);background:rgba(255,201,74,.2);color:#fff;box-shadow:0 0 14px rgba(255,201,74,.3)}
+/* ---------- día finalizado, caja del premio y premios especiales ---------- */
+#fx{position:fixed;inset:0;z-index:85;display:grid;place-items:center;overflow-y:auto;overscroll-behavior:contain;text-align:center;animation:fade .25s;
+  background:radial-gradient(700px 420px at 50% 44%,rgba(57,182,255,.28),transparent 68%),rgba(1,4,12,.95);
+  padding:calc(env(safe-area-inset-top,0px) + 20px) calc(env(safe-area-inset-right,0px) + 20px) calc(env(safe-area-inset-bottom,0px) + 20px) calc(env(safe-area-inset-left,0px) + 20px)}
+#fx.gold{background:radial-gradient(700px 420px at 50% 44%,rgba(255,201,74,.22),transparent 68%),rgba(8,5,1,.96)}
+.fx-c{width:min(440px,100%)}
+.fx-k{font:700 13px/1.2 var(--fh);letter-spacing:.3em;text-transform:uppercase;color:var(--neon2);text-shadow:0 0 10px var(--glow);animation:fxUp .5s var(--ease) both}
+#fx.gold .fx-k{color:var(--warn);text-shadow:0 0 10px rgba(255,201,74,.5)}
+.fx-t{font:800 clamp(30px,9.5vw,52px)/1 var(--fh);letter-spacing:.08em;text-transform:uppercase;margin:14px 0;color:#fff;text-shadow:0 0 18px var(--neon),0 0 46px var(--glow);animation:fxIn .6s var(--ease) .1s both}
+.fx-s{font:13px/1.5 var(--fm);color:var(--txt);animation:fxUp .5s var(--ease) .35s both}
+.fx-line{height:2px;margin-top:14px;background:linear-gradient(90deg,transparent,var(--neon2),transparent);box-shadow:0 0 12px var(--neon);animation:fxLine .7s var(--ease) both}
+.fx-line+.fx-t+.fx-line{margin:0 0 14px}
+.fx-box{position:relative;display:block;width:132px;height:124px;margin:28px auto 22px;padding:0;background:none;border:0;animation:fxFloat 2.4s ease-in-out infinite}
+.fx-box i{position:absolute;left:0;right:0;display:block;border:2px solid var(--warn);background:linear-gradient(180deg,rgba(255,201,74,.24),rgba(120,80,10,.3));box-shadow:0 0 22px rgba(255,201,74,.5),0 0 26px rgba(255,201,74,.18) inset;transition:transform .5s var(--ease),opacity .5s,box-shadow .5s}
+.fx-box .bd{bottom:0;height:78px}
+.fx-box .bd::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:800 34px/1 var(--fh);color:var(--warn);text-shadow:0 0 12px var(--warn)}
+.fx-box .ld{top:8px;height:38px;left:-8px;right:-8px;transform-origin:0 100%}
+.fx-box .ld::after{content:"";position:absolute;left:50%;bottom:-10px;width:18px;height:16px;margin-left:-9px;background:var(--warn);box-shadow:0 0 10px var(--warn)}
+.fx-box:active i{background:rgba(255,201,74,.4)}
+.fx-box.opening{animation:none}
+.fx-box.opening .ld{transform:translateY(-34px) rotate(-16deg);opacity:0}
+.fx-box.opening .bd{box-shadow:0 0 70px rgba(255,201,74,.95),0 0 40px rgba(255,201,74,.55) inset}
+.fx-later{display:block;min-height:44px;margin:10px auto 0;padding:0 14px;background:none;border:0;color:var(--dim);font:600 12px var(--fh);letter-spacing:.14em;text-transform:uppercase}
+.fx-later:active{color:var(--txt)}
+@keyframes fxUp{from{opacity:0;transform:translateY(10px)}}
+@keyframes fxIn{from{opacity:0;transform:scale(1.3)}}
+@keyframes fxLine{from{transform:scaleX(0)}}
+@keyframes fxFloat{50%{transform:translateY(-8px)}}
+.mwin.gold{text-align:left;border-color:var(--warn);background:rgba(30,22,4,.97);box-shadow:0 0 40px rgba(255,201,74,.4),0 0 60px rgba(255,201,74,.1) inset}
+.mwin.gold::before,.mwin.gold::after{border-color:var(--warn);filter:drop-shadow(0 0 4px var(--warn))}
+.mwin.gold .tag,.mwin.gold h2{color:var(--warn);text-shadow:0 0 12px rgba(255,201,74,.55)}
+.mwin.gold .win-h{border-color:rgba(255,201,74,.4)}
+.mwin.gold .mbody{color:#f1e3bd}
+.mwin.gold .btn{border-color:var(--warn);background:rgba(255,201,74,.22);box-shadow:none;color:#fff}
+.rk.pz{color:var(--warn)}
 .q-pre{margin-top:10px;font-size:12px;line-height:1.4;color:var(--warn)}
 #lock{position:fixed;inset:0;z-index:65;overflow-y:auto;overscroll-behavior:contain;
   background:radial-gradient(900px 480px at 50% -10%,rgba(255,59,92,.3),transparent 62%),#12030a;
@@ -499,6 +538,7 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
 <input type="file" id="impFile" accept=".json,application/json" hidden>
 <div id="lock" hidden></div>
 <div id="modal" hidden></div>
+<div id="fx" hidden></div>
 <div id="toasts"></div>
 
 <script>
@@ -521,6 +561,16 @@ const HITOS=[
 const HAB=[['contacts','100 contactos'],['agency','Clientes / Curso SEO'],['video','Vídeo IA'],['news','IA News'],['train','CrossFit'],['steps','10.000 pasos'],['read','Lectura + idea']];
 // Penalización física por objetivo fallado (c contactos, v vídeo, p pasos, r lectura, a clientes, x cuota de CrossFit)
 const PEN={c:'100 burpees',p:'5 km corriendo',r:'10 planchas de 1 minuto',a:'100 flexiones',n:'100 abdominales',x:'100 burpees'};
+// Premio diario: solo con todos los objetivos del día cumplidos y sin deuda. Se entrega en la caja al cerrar el día.
+const SERIES=['Hasta 1 hora de series','Como máximo 2 o 3 capítulos, después de la lectura.','El capítulo de la cena no cuenta: el premio es seguir después de cenar.'];
+// Premios especiales: se ganan al cumplir su hito y no entran en la caja diaria. [código, hito, premio, detalle]
+const SPECIAL=[
+  ['c1','Primer cliente nuevo','Un Kindle','de unos 450 €'],
+  ['c2','Segundo cliente nuevo · reto superado','Una Bambu Lab','de unos 750 €'],
+  ['ch','Challenge 30 días completado (≥ 90 %)','Unas Meta Ray-Ban o unas Meta Oakley','generación y modelo por decidir']
+];
+const spOf=c=>SPECIAL.find(p=>p[0]===c);
+const spLc=c=>{const t=spOf(c)[2];return t[0].toLowerCase()+t.slice(1)};   // «un Kindle», para mitad de frase
 const CF_MIN=3;                                   // sesiones de CrossFit por semana (lunes a domingo)
 const KEY='system100.v1';
 const WD=['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'], MO=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -577,6 +627,12 @@ function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){noti
 function save(){track();persist()}
 let S=load();
 let sel=clampDay(today()), tab='quest', period='week', prev=null, lastToday=today();
+// Memoria local de premios (no se sincroniza): día cuya caja ya se abrió aquí y premios especiales ya anunciados aquí.
+const FXKEY='system100.fx';
+let FX={box:null,sp:[]};
+try{const o=JSON.parse(localStorage.getItem(FXKEY));if(o&&typeof o==='object'){if(isDate(o.box))FX.box=o.box;if(Array.isArray(o.sp))FX.sp=o.sp.filter(c=>spOf(c))}}catch(e){}
+const fxSave=()=>{try{localStorage.setItem(FXKEY,JSON.stringify(FX))}catch(e){}};
+let fxQ=[], fxCur=null, fxT=0, fxWait=false, fxW=0, prizeCache=null;
 let LA=null, fix=false, lockCache=null;   // último cálculo · modo «corregir un día cerrado» · HTML del bloqueo
 const D=()=>S.days[sel]||(S.days[sel]={});
 const shut=()=>!!(LA&&LA.inf[sel]&&LA.inf[sel].closed);   // día posterior al cierre del reto: no se edita
@@ -834,7 +890,7 @@ function updHeader(A){
   $('dayN').textContent=A.dayN; $('dayBar').style.width=A.dayN+'%';
   let sub;
   if(A.today<START){const n=diff(A.today,START);sub='Pre-temporada · empieza en '+n+(n===1?' día':' días')}
-  else if(A.today>END)sub='Plan completado';
+  else if(A.today>END)sub='100 días · reto no superado';   // sin los 2 clientes, acabar los 100 días no es ganar
   else sub=A.dayN===100?'Último día':'Quedan '+(100-A.dayN)+' días';
   if(A.won&&A.won<=A.today)sub='Reto superado · día '+A.dayN;
   $('daySub').textContent=sub.toUpperCase();
@@ -857,7 +913,7 @@ function updQuest(A){
   let al='';
   if(fix)al+='<div class="alert bad"><b>CORRIGIENDO UN DÍA CERRADO</b>Apunta solo lo que hiciste de verdad ese día y no registraste.<button class="btn" data-act="unfix">Volver a la penalización</button></div>';
   if(i.won)al+='<div class="alert won"><b>RETO SUPERADO'+(IDX[A.won]!==undefined?' · DÍA '+(IDX[A.won]+1)+' DE 100':'')+'</b>2.º cliente firmado el '+dlabel(A.won)+'. El reto termina ese día y la cuenta queda cerrada: '
-    +fmt(A.c)+' contactos · '+fmt(A.v)+' vídeos · '+fmt(A.xp)+' XP · nivel '+A.lv.L+'.'+(i.closed?'<br>Este día es posterior al cierre: no cuenta y no se puede editar.':'')+'</div>';
+    +fmt(A.c)+' contactos · '+fmt(A.v)+(A.v===1?' vídeo · ':' vídeos · ')+fmt(A.xp)+' XP · nivel '+A.lv.L+'.<br>Premio: '+spLc('c2')+', '+spOf('c2')[3]+'.'+(i.closed?'<br>Este día es posterior al cierre: no cuenta y no se puede editar.':'')+'</div>';
   else if(i.items.length)al+='<div class="alert bad"><b>'+(i.items.every(x=>x.done)?'PENALIZACIÓN CUMPLIDA':'PENALIZACIÓN PENDIENTE')+'</b>'+i.items.map(x=>x.what).join(' · ')
     +(i.oweC||i.oweV?'<br>Lo que faltó ese día pasó a deuda.':'')+'</div>';
   else if(A.today<START)al+='<div class="alert"><b>PRE-TEMPORADA</b>El Sistema se activa el 2 de enero. Completa los hitos previos en la pestaña Sistema.</div>';
@@ -896,8 +952,12 @@ function updQuest(A){
   h.hidden=!(i.d.rd&&!hasIdea)&&!(hasIdea&&!i.d.rd);
   h.textContent=i.d.rd&&!hasIdea?'Falta la idea aplicada para sumar los +10 XP.':'Marca la hora de lectura para sumar los +10 XP.';
   $('qDone').textContent=i.done+'/'+i.total; $('qXp').textContent=i.xp;
-  const pz=$('qPrize'); pz.hidden=i.closed; pz.className='q-prize'+(i.prize?' got':'');
-  pz.textContent=i.prize?'Premio del día · ganado':'Premio del día · no · '+(i.gate?'queda deuda':i.total-i.done===1?'falta 1 objetivo':'faltan '+(i.total-i.done)+' objetivos');
+  const pz=$('qPrize'), isT=sel===A.today; pz.hidden=i.closed; pz.className='q-prize'+(i.prize?' got':'');
+  const ph=!i.prize?'<b>Premio del día · no · '+(i.gate?'queda deuda':i.total-i.done===1?'falta 1 objetivo':'faltan '+(i.total-i.done)+' objetivos')+'</b>'
+      +(isT?'<small>Sin el daily completo y sin deuda no hay caja. El capítulo de la cena sí; después no se sigue.</small>':'')
+    :isT&&FX.box!==sel?'<b>Día finalizado · recompensa disponible</b><button class="btn" data-act="box">Abrir la caja</button>'
+    :'<b>Premio del día · ganado</b><small>'+SERIES[0]+'. '+SERIES[1]+' '+SERIES[2]+'</small>';
+  if(ph!==prizeCache){pz.innerHTML=ph;prizeCache=ph}
   const pre=$('qPre'), showPre=sel===A.today&&i.pen.length>0;
   pre.hidden=!showPre;
   if(showPre)pre.textContent='Si el día cierra así, mañana toca: '+i.pen.map(p=>p[1]).join(' + ')+'.';
@@ -932,14 +992,14 @@ function bosses(A){
   let calls2=0; if(c1&&!c2)for(const k of DAYS)if(k>c1)calls2+=A.inf[k].l;
   const hp=n=>Math.max(10,100-n*10);
   const b=[];
-  b.push(c1?{n:'Cliente #1',dead:1,hp:0,t:'DERROTADO',s:'Cerrado el '+dlabel(c1)}
+  b.push(c1?{n:'Cliente #1',dead:1,hp:0,t:'DERROTADO',s:'Cerrado el '+dlabel(c1)+' · premio: '+spLc('c1')}
            :{n:'Cliente #1',hp:hp(calls1),t:'HP '+hp(calls1)+'%',s:'Cada llamada agendada quita un 10 % · el golpe final es el cierre'});
-  b.push(c2?{n:'Cliente #2',dead:1,hp:0,t:'DERROTADO',s:'Cerrado el '+dlabel(c2)}
+  b.push(c2?{n:'Cliente #2',dead:1,hp:0,t:'DERROTADO',s:'Cerrado el '+dlabel(c2)+' · premio: '+spLc('c2')}
         :!c1?{n:'Cliente #2',lock:1,hp:100,t:'BLOQUEADO',s:'Aparece al derrotar a Cliente #1'}
            :{n:'Cliente #2',hp:hp(calls2),t:'HP '+hp(calls2)+'%',s:'Cada llamada agendada quita un 10 % · el golpe final es el cierre'});
   const won=A.chDone>=CH_WIN, over=A.today>CH_END, pre=A.today<CH_START;
   b.push({n:'Challenge 30 días',ch:1,dead:won,lock:pre&&!A.chDone,hp:(30-A.chDone)/30*100,t:A.chDone+' / 30',
-    s:won?'DERROTADO · rango B desbloqueado':over?'Ventana cerrada · se necesitaban '+CH_WIN+' días':pre?'Aparece el 6 feb · se derrota con '+CH_WIN+' días en verde':'Día en verde = 100 contactos + ≥ 80 % de checks · se derrota con '+CH_WIN});
+    s:won?'DERROTADO · rango B desbloqueado · premio: '+spLc('ch'):over?'Ventana cerrada · se necesitaban '+CH_WIN+' días':pre?'Aparece el 6 feb · se derrota con '+CH_WIN+' días en verde':'Día en verde = 100 contactos + ≥ 80 % de checks · se derrota con '+CH_WIN});
   return b;
 }
 function renderSide(A){
@@ -1034,7 +1094,11 @@ function renderSys(A){
   const cur=RANKS.indexOf(A.rank);
   let h='<div class="grid2 eq"><div><div class="win"><div class="win-h"><span class="tag">Rango de cazador</span><span class="sub">Actual: rango '+A.rank+'</span></div>';
   for(const q of rankReqs(A))h+='<div class="rk r-'+q[0]+(q[2]?' got':'')+(q[0]===A.rank?' cur':'')+'"><div class="l">'+q[0]+'</div><div class="d">'+q[1]+(q[3]?'<small>'+q[3]+'</small>':'')+'</div><div class="s">'+(q[2]?'LOGRADO':'PENDIENTE')+'</div></div>';
-  h+='<div class="note">El rango es el del hito más alto conseguido. Sube con resultados reales, no con XP.</div></div></div>';
+  h+='<div class="note">El rango es el del hito más alto conseguido. Sube con resultados reales, no con XP.</div></div>';
+  const sg=spGot(A);
+  h+='<div class="win"><div class="win-h"><span class="tag">Premios especiales</span><span class="sub">'+SPECIAL.filter(p=>sg[p[0]]).length+' / '+SPECIAL.length+'</span></div>';
+  SPECIAL.forEach((p,n)=>{h+='<div class="rk pz'+(sg[p[0]]?' got':'')+'"><div class="l">'+(n+1)+'</div><div class="d">'+p[2]+'<small>'+p[1]+' · '+p[3]+'</small></div><div class="s">'+(sg[p[0]]?'GANADO':'PENDIENTE')+'</div></div>'});
+  h+='<div class="note">Se ganan al cumplir su hito y no entran en la caja diaria. El premio de terminar los 100 días está sin decidir.</div></div></div>';
   const nd=HITOS.filter(x=>S.hitos[x[0]]).length;
   h+='<div><div class="win"><div class="win-h"><span class="tag">Hitos puntuales</span><span class="sub">'+nd+' / '+HITOS.length+'</span></div>';
   for(const x of HITOS)h+='<button class="hito'+(S.hitos[x[0]]?' done':'')+'" data-hito="'+x[0]+'"><span class="chk"></span><span class="t">'+esc(x[1])+'<small>'+x[2]+'</small></span></button>';
@@ -1066,10 +1130,52 @@ function notify(title,text){
   $('toasts').appendChild(t);
   setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),320)},3000);
 }
+/* ============ DÍA FINALIZADO, CAJA DEL PREMIO Y PREMIOS ESPECIALES ============ */
+const spGot=A=>({c1:A.clients>=1,c2:A.clients>=2,ch:A.chDone>=CH_WIN});
+function fxDraw(){
+  clearTimeout(fxT);
+  const el=$('fx'), s=fxCur;
+  if(!s){el.hidden=true;el.innerHTML='';return}
+  const card=(tag,sub,title,body)=>'<div class="win mwin gold"><div class="win-h"><span class="tag">'+tag+'</span><span class="sub">'+sub+'</span></div><h2>'+title+'</h2><div class="mbody">'+body+'</div><div class="mbtns"><button class="btn pri" data-fx="close">Aceptar</button></div></div>';
+  let h;
+  if(s.type==='sp'){const p=spOf(s.code);
+    h=card('Premio especial','Hito cumplido',p[2],p[1]+' · '+p[3]+'.'+(s.code==='c2'?'<br>Reto superado: el juego está ganado y la cuenta queda cerrada hoy.':''))}
+  else if(s.stage==='win'){const f=LA.inf[s.k];
+    h='<div class="fx-c"><div class="fx-k">Daily Quest completada</div><div class="fx-line"></div><div class="fx-t">Día finalizado</div><div class="fx-line"></div>'
+      +'<div class="fx-s">Día '+(IDX[s.k]+1)+' · '+f.done+'/'+f.total+' objetivos · +'+f.xp+' XP · sin deuda</div></div>';
+    fxT=setTimeout(()=>{s.stage='box';fxDraw()},2600)}
+  else if(s.stage==='box')
+    h='<div class="fx-c"><div class="fx-k">Recompensa del día</div><button class="fx-box" data-fx="open" aria-label="Abrir la caja del premio"><i class="ld"></i><i class="bd"></i></button>'
+      +'<div class="fx-s">Toca la caja para abrirla</div><button class="fx-later" data-fx="close">Abrirla luego</button></div>';
+  else h=card('Premio del día','Día '+(IDX[s.k]+1),SERIES[0],SERIES[1]+'<br>'+SERIES[2]);
+  el.className=s.type==='day'&&s.stage==='win'?'':'gold'; el.innerHTML=h; el.hidden=false;
+}
+function fxPush(s){
+  if(fxCur&&fxCur.id===s.id||fxQ.some(x=>x.id===s.id))return;
+  fxQ.push(s); if(!fxCur){fxCur=fxQ.shift();fxDraw()}
+}
+function fxAct(a){
+  const s=fxCur; if(!s)return;
+  if(a==='skip'){if(s.type==='day'&&s.stage==='win'){s.stage='box';fxDraw()}}
+  else if(a==='open'){
+    const b=$('fx').querySelector('.fx-box'); if(!b||b.classList.contains('opening'))return;
+    b.classList.add('opening'); FX.box=s.k; fxSave();
+    fxT=setTimeout(()=>{s.stage='open';fxDraw();refresh()},650);
+  }else if(a==='close'){fxCur=fxQ.shift()||null;fxDraw()}
+}
+const typing=()=>{const a=document.activeElement;return !!a&&/^(cInp|rInp|lInp|idea)$/.test(a.id)};
+function specials(A){                    // anuncia cada premio especial una vez por dispositivo, al cumplirse su hito
+  if(syFirst||!$('lock').hidden)return;
+  const g=spGot(A), n=FX.sp.length; let ch=false;
+  FX.sp=FX.sp.filter(c=>g[c]);           // si el hito deja de cumplirse (cliente borrado), el premio vuelve a estar pendiente
+  for(const p of SPECIAL)if(g[p[0]]&&!FX.sp.includes(p[0])){FX.sp.push(p[0]);ch=true;fxPush({id:'sp-'+p[0],type:'sp',code:p[0]})}
+  if(ch||FX.sp.length!==n)fxSave();
+}
 function detect(A){
-  const f=A.inf[sel], cur={L:A.lv.L,rank:RANKS.indexOf(A.rank),sel,all:f.done===f.total,cl:A.clients,ch:A.chDone>=CH_WIN};
+  const f=A.inf[sel], cur={L:A.lv.L,rank:RANKS.indexOf(A.rank),sel,all:f.prize,cl:A.clients,ch:A.chDone>=CH_WIN};
+  const box=sel===A.today&&f.prize&&FX.box!==sel;   // día de hoy completo, sin deuda y con la caja sin abrir
   if(prev){
-    if(cur.sel===prev.sel&&cur.all&&!prev.all)notify('Daily Quest completada','Día '+(IDX[sel]+1)+' · +'+f.xp+' XP');
+    if(cur.sel===prev.sel&&cur.all&&!prev.all){if(box)fxWait=true;else notify('Daily Quest completada','Día '+(IDX[sel]+1)+' · +'+f.xp+' XP')}
     if(cur.L>prev.L)notify('Level up','Has alcanzado el nivel '+cur.L);
     if(cur.cl>prev.cl&&cur.cl<=2)notify('Boss derrotado','Cliente #'+cur.cl+' cerrado');
     if(cur.cl>=2&&prev.cl<2)notify('Reto superado','2.º cliente firmado · la cuenta queda cerrada hoy');
@@ -1077,6 +1183,13 @@ function detect(A){
     if(cur.rank>prev.rank)notify('Rango ascendido','Ahora eres cazador de rango '+A.rank);
   }
   prev=cur;
+  if(!box)fxWait=false;
+  else if(fxWait){                       // con el teclado abierto espera a que se cierre
+    clearTimeout(fxW);
+    if(typing())fxW=setTimeout(()=>{if(fxWait)refresh()},600);
+    else{fxWait=false;fxPush({id:'day',type:'day',stage:'win',k:sel})}
+  }
+  specials(A);
 }
 
 /* ============ CICLO ============ */
@@ -1139,6 +1252,7 @@ function importFile(file){
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button'); if(!b||b.disabled)return;
   const ds=b.dataset;
+  if(ds.fx){fxAct(ds.fx);return}
   if(ds.m!==undefined){const f=mCbs[+ds.m];$('modal').hidden=true;$('modal').innerHTML='';if(f)f();return}
   if(ds.tab){setTab(ds.tab);window.scrollTo(0,0);return}
   if(ds.go){go(ds.go,true);return}
@@ -1159,6 +1273,7 @@ document.addEventListener('click',async e=>{
   switch(ds.act){
     case 'c100':{const tc=LA.inf[sel].tc,d=D();d.c=Math.max(d.c||0,tc);commit();break}
     case 'vtg':{const tv=LA.inf[sel].tv,d=D();d.v=(d.v||0)>=tv?0:tv;commit();break}
+    case 'box':if(LA.inf[sel].prize&&sel===LA.today)fxPush({id:'day',type:'day',stage:'box',k:sel});break;
     case 'unfix':fix=false;go(clampDay(today()),true);break;
     case 'prev':if(sel>START)go(addDays(sel,-1));break;
     case 'next':if(sel<END)go(addDays(sel,1));break;
@@ -1197,7 +1312,8 @@ document.addEventListener('change',e=>{
   else if(t.id==='impFile'&&t.files[0])importFile(t.files[0]);
 });
 document.addEventListener('focusin',e=>{if(e.target.matches('input[type=number]'))e.target.select()});
-document.addEventListener('focusout',e=>{if(e.target.matches('input[type=number]'))setTimeout(refresh,0)});
+document.addEventListener('focusout',e=>{if(e.target.matches('input[type=number],#idea'))setTimeout(refresh,0)});
+$('fx').addEventListener('click',e=>{if(!e.target.closest('button'))fxAct('skip')});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')&&!e.target.closest('#lgForm'))e.target.blur()});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){if(syT)syncNow();return}
