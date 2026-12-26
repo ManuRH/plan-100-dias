@@ -63,8 +63,16 @@ se parezca más a la serie.
 - **Premios especiales** (se enseñan al cumplirse su hito, no van en la caja diaria):
   primer cliente nuevo → un Kindle, de unos 450 € · segundo cliente nuevo → una Bambu Lab, de
   unos 750 € (cierra la app y gana el juego; no puede ser menor que el del primer cliente) ·
-  Challenge de 30 días completado con la regla que ya existía (al menos el 90 % de los días) →
-  unas Meta Ray-Ban o unas Meta Oakley, generación y modelo sin decidir.
+  Challenge de 30 días **terminado** con la regla que ya existía (al menos el 90 % de los días) →
+  unas Meta Ray-Ban o unas Meta Oakley, generación y modelo sin decidir. Corregido por Manuel
+  el 26/12/2026: las gafas no se ganan al llegar a 27 días en verde, sino al terminar el
+  Challenge (7 mar) con esos 27. El rango B sigue saliendo al llegar a 27, como antes.
+- **Segundo cliente dentro del Challenge (Manuel, 26/12/2026):** firmar el segundo cliente es
+  pasarse el juego, pero si ocurre dentro del Challenge de 30 días × 12 h hay que terminar el
+  Challenge igualmente para llevarse las gafas. Esos días ya no son de prospección: solo las
+  horas necesarias de los clientes y el resto en vídeo IA, bootcamp y Skool, o lo que toque
+  entonces. Eso pide rehacer la app y se verá en su momento. Hoy la app no cuenta esos días:
+  avisa de que las gafas siguen en juego y deja el premio como pendiente.
 - **Terminar los 100 días:** su premio está sin decidir y no está montado. Terminar los 100
   días no es ganar el juego, salvo que estén cerrados los 2 clientes nuevos.
 
@@ -99,11 +107,11 @@ Decisiones de implementación que tomó Claude y Manuel puede cambiar:
 - Los tres premios especiales se ven desde el principio en la pestaña Sistema, como pendientes
   o ganados. Al cumplirse el hito sale además un aviso a pantalla completa, una vez por
   dispositivo. Con la app bloqueada por penalizaciones, el aviso espera al desbloqueo.
-- El premio del Challenge se gana al llegar a 27 días en verde, que es la regla que ya daba el
-  rango B. Puede ocurrir antes del 7 de marzo. Día en verde: los contactos que tocaban (deuda
-  incluida) y al menos el 80 % de los checks.
-- Si el segundo cliente se firma antes de llegar a esos 27 días, el reto se cierra y el premio
-  del Challenge ya no se puede ganar. **Pendiente de que Manuel lo confirme o lo cambie.**
+- Las gafas se entregan el 7 de marzo si ese día queda en verde, o el 8 si no, siempre con 27
+  días en verde o más. Día en verde: los contactos que tocaban (deuda incluida) y al menos el
+  80 % de los checks.
+- Si el segundo cliente se firma antes del 6 de febrero, no está decidido si el Challenge se
+  hace igualmente ni cómo se ganan las gafas: Manuel solo habló del caso de estar dentro.
 - Quitar un cliente con el botón − devuelve su premio especial a pendiente.
 - Pasado el día 100 sin los dos clientes, la cabecera dice «100 días · reto no superado»
   (antes decía «Plan completado», que se leía como victoria).
@@ -116,6 +124,8 @@ Regla: los premios se deciden juntos antes de programarlos.
 - **Premio de terminar los 100 días.** Sin decidir y sin montar.
 - **Generación y modelo de las gafas** del premio del Challenge (Meta Ray-Ban o Meta Oakley).
 - **Rango o título por superar el reto.** Sin decidir («ya hablaremos»).
+- **Qué cuenta como día cumplido del Challenge después de firmar el segundo cliente** y cómo
+  lo registra la app. Se verá al rehacer la app.
 - La recompensa diaria y los premios especiales ya están decididos y montados (sección
   «Premio»). CrossFit no entra en el premio diario salvo el día en que se marca (no es diario).
 

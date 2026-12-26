@@ -567,7 +567,7 @@ const SERIES=['Hasta 1 hora de series','Como máximo 2 o 3 capítulos, después 
 const SPECIAL=[
   ['c1','Primer cliente nuevo','Un Kindle','de unos 450 €'],
   ['c2','Segundo cliente nuevo · reto superado','Una Bambu Lab','de unos 750 €'],
-  ['ch','Challenge 30 días completado (≥ 90 %)','Unas Meta Ray-Ban o unas Meta Oakley','generación y modelo por decidir']
+  ['ch','Challenge 30 días terminado con ≥ 90 % de los días','Unas Meta Ray-Ban o unas Meta Oakley','generación y modelo por decidir']
 ];
 const spOf=c=>SPECIAL.find(p=>p[0]===c);
 const spLc=c=>{const t=spOf(c)[2];return t[0].toLowerCase()+t.slice(1)};   // «un Kindle», para mitad de frase
@@ -877,6 +877,10 @@ function agg(){
   const e=W&&W<t?W:t;                   // la cuenta se cierra el día de la firma
   A.dayN=e<START?0:e>END?100:diff(START,e)+1; A.ref=e;
   A.lv=level(A.xp);
+  // Las gafas no se ganan al llegar a 27 días en verde, sino al terminar el Challenge (7 mar) con esos 27.
+  A.chPrize=A.chDone>=CH_WIN&&(t>CH_END||t===CH_END&&A.inf[CH_END].green);
+  // Reto superado dentro del Challenge sin los 27 días: hay que terminarlo igualmente, pero esta app ya no cuenta esos días.
+  A.chOut=!!W&&W>=CH_START&&W<=CH_END&&A.chDone<CH_WIN;
   A.rank='E'; for(const q of rankReqs(A))if(q[2])A.rank=q[0];
   return A;
 }
@@ -913,7 +917,7 @@ function updQuest(A){
   let al='';
   if(fix)al+='<div class="alert bad"><b>CORRIGIENDO UN DÍA CERRADO</b>Apunta solo lo que hiciste de verdad ese día y no registraste.<button class="btn" data-act="unfix">Volver a la penalización</button></div>';
   if(i.won)al+='<div class="alert won"><b>RETO SUPERADO'+(IDX[A.won]!==undefined?' · DÍA '+(IDX[A.won]+1)+' DE 100':'')+'</b>2.º cliente firmado el '+dlabel(A.won)+'. El reto termina ese día y la cuenta queda cerrada: '
-    +fmt(A.c)+' contactos · '+fmt(A.v)+(A.v===1?' vídeo · ':' vídeos · ')+fmt(A.xp)+' XP · nivel '+A.lv.L+'.<br>Premio: '+spLc('c2')+', '+spOf('c2')[3]+'.'+(i.closed?'<br>Este día es posterior al cierre: no cuenta y no se puede editar.':'')+'</div>';
+    +fmt(A.c)+' contactos · '+fmt(A.v)+(A.v===1?' vídeo · ':' vídeos · ')+fmt(A.xp)+' XP · nivel '+A.lv.L+'.<br>Premio: '+spLc('c2')+', '+spOf('c2')[3]+'.'+(A.chOut?'<br>Las gafas siguen en juego: hay que terminar el Challenge, hasta el 7 mar. Esta app ya no cuenta esos días.':'')+(i.closed?'<br>Este día es posterior al cierre: no cuenta y no se puede editar.':'')+'</div>';
   else if(i.items.length)al+='<div class="alert bad"><b>'+(i.items.every(x=>x.done)?'PENALIZACIÓN CUMPLIDA':'PENALIZACIÓN PENDIENTE')+'</b>'+i.items.map(x=>x.what).join(' · ')
     +(i.oweC||i.oweV?'<br>Lo que faltó ese día pasó a deuda.':'')+'</div>';
   else if(A.today<START)al+='<div class="alert"><b>PRE-TEMPORADA</b>El Sistema se activa el 2 de enero. Completa los hitos previos en la pestaña Sistema.</div>';
@@ -999,7 +1003,7 @@ function bosses(A){
            :{n:'Cliente #2',hp:hp(calls2),t:'HP '+hp(calls2)+'%',s:'Cada llamada agendada quita un 10 % · el golpe final es el cierre'});
   const won=A.chDone>=CH_WIN, over=A.today>CH_END, pre=A.today<CH_START;
   b.push({n:'Challenge 30 días',ch:1,dead:won,lock:pre&&!A.chDone,hp:(30-A.chDone)/30*100,t:A.chDone+' / 30',
-    s:won?'DERROTADO · rango B desbloqueado · premio: '+spLc('ch'):over?'Ventana cerrada · se necesitaban '+CH_WIN+' días':pre?'Aparece el 6 feb · se derrota con '+CH_WIN+' días en verde':'Día en verde = 100 contactos + ≥ 80 % de checks · se derrota con '+CH_WIN});
+    s:won?'DERROTADO · rango B desbloqueado · '+(A.chPrize?'premio: '+spLc('ch'):'las gafas se ganan al terminarlo, el 7 mar'):over?'Ventana cerrada · se necesitaban '+CH_WIN+' días':pre?'Aparece el 6 feb · se derrota con '+CH_WIN+' días en verde':'Día en verde = 100 contactos + ≥ 80 % de checks · se derrota con '+CH_WIN});
   return b;
 }
 function renderSide(A){
@@ -1097,7 +1101,7 @@ function renderSys(A){
   h+='<div class="note">El rango es el del hito más alto conseguido. Sube con resultados reales, no con XP.</div></div>';
   const sg=spGot(A);
   h+='<div class="win"><div class="win-h"><span class="tag">Premios especiales</span><span class="sub">'+SPECIAL.filter(p=>sg[p[0]]).length+' / '+SPECIAL.length+'</span></div>';
-  SPECIAL.forEach((p,n)=>{h+='<div class="rk pz'+(sg[p[0]]?' got':'')+'"><div class="l">'+(n+1)+'</div><div class="d">'+p[2]+'<small>'+p[1]+' · '+p[3]+'</small></div><div class="s">'+(sg[p[0]]?'GANADO':'PENDIENTE')+'</div></div>'});
+  SPECIAL.forEach((p,n)=>{h+='<div class="rk pz'+(sg[p[0]]?' got':'')+'"><div class="l">'+(n+1)+'</div><div class="d">'+p[2]+'<small>'+p[1]+' · '+p[3]+(p[0]!=='ch'||sg.ch?'':A.chOut?' · reto ya superado: hay que terminarlo igualmente y esta app ya no lo cuenta':A.chDone>=CH_WIN?' · '+A.chDone+' días en verde: se entrega al terminar, el 7 mar':'')+'</small></div><div class="s">'+(sg[p[0]]?'GANADO':'PENDIENTE')+'</div></div>'});
   h+='<div class="note">Se ganan al cumplir su hito y no entran en la caja diaria. El premio de terminar los 100 días está sin decidir.</div></div></div>';
   const nd=HITOS.filter(x=>S.hitos[x[0]]).length;
   h+='<div><div class="win"><div class="win-h"><span class="tag">Hitos puntuales</span><span class="sub">'+nd+' / '+HITOS.length+'</span></div>';
@@ -1131,7 +1135,7 @@ function notify(title,text){
   setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),320)},3000);
 }
 /* ============ DÍA FINALIZADO, CAJA DEL PREMIO Y PREMIOS ESPECIALES ============ */
-const spGot=A=>({c1:A.clients>=1,c2:A.clients>=2,ch:A.chDone>=CH_WIN});
+const spGot=A=>({c1:A.clients>=1,c2:A.clients>=2,ch:A.chPrize});
 function fxDraw(){
   clearTimeout(fxT);
   const el=$('fx'), s=fxCur;
