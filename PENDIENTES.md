@@ -28,23 +28,33 @@ se parezca más a la serie.
   CrossFit → 100 burpees si el domingo la semana cierra con menos de 3 sesiones.
 - **Bloqueo:** al día siguiente la app se pone en rojo y no deja hacer nada hasta marcar cada
   penalización como cumplida. Si pasan varios días sin abrirla, salen todas juntas.
+- **Rojo hasta saldar la deuda (corrección de Manuel, 26/12/2026):** marcar las penalizaciones
+  no quita el rojo. La app sigue en rojo hasta terminar las penalizaciones y la deuda de
+  contactos y de vídeos, que solo se paga haciéndolos.
 - **Deuda:** solo de contactos y de vídeos. Lo que falta se acumula, no caduca y no tiene tope.
   Lo hecho paga primero la deuda más antigua y después lo del día, así que el día solo se cumple
   al llegar a deuda + meta (con 100 de deuda, hoy tocan 200). Cumplir la penalización no la borra.
   Mientras haya deuda sin cerrar, cada día vuelve a tener su penalización.
-- **La deuda va primero (segunda especificación, 25/12/2026):** después de las penalizaciones,
-  la app no abre el resto del daily hasta saldar la deuda con la que empezó el día. Mientras
-  quede deuda solo se pueden apuntar contactos y vídeos; clientes, IA News, CrossFit, pasos y
-  lectura quedan bloqueados. Caso peor: si la deuda no se salda ese día, esos checks cierran
-  sin marcar y al día siguiente caen todas sus penalizaciones, aunque se hayan hecho.
+- **La deuda va primero, sin bloquear el resto (corrección de Manuel, 26/12/2026):** con deuda,
+  el daily del día y el premio diario no cuentan hasta saldarla, pero se pueden marcar pasos,
+  lectura, clientes actuales, IA News y CrossFit. Un objetivo hecho y marcado no tiene
+  penalización aunque ese día quede deuda; uno sin hacer la tiene igual. Si el día cierra con
+  deuda, la deuda sigue acumulada y los contactos o vídeos que falten tienen su penalización.
+  Esto sustituye a la versión del 25/12/2026, que bloqueaba esos checks hasta saldar la deuda.
 - **CrossFit:** cuota mínima de 3 sesiones por semana, de lunes a domingo. No falla cada día sin
   CrossFit. Kite, surf y otros deportes no cuentan. +10 XP por sesión, como antes.
-- **Victoria y cierre (decidido por Manuel el 25/12/2026):** al firmar el segundo cliente el reto
-  se termina ahí. El día de la firma es el último que cuenta: no falla, no genera deuda y la
-  deuda que hubiera desaparece. La cuenta (contactos, vídeos, XP, nivel, día N de 100,
-  estadísticas) queda congelada en ese día. Los días posteriores no cuentan y no se pueden
-  editar. La app ha cumplido su función: lo siguiente es una versión nueva con el plan 2 y el
-  roadmap, no seguir con esta.
+  Un día sin sesión no impide el premio diario. Si la semana cierra el domingo con menos de 3
+  sesiones, ese domingo no hay premio diario aunque el resto del daily esté hecho (26/12/2026).
+- **Segundo cliente (corrección de Manuel, 26/12/2026):** firmar el segundo cliente nuevo
+  termina el juego de prospección del 100x100, pero **la app no se cierra**. Desde el día de la
+  firma los días no fallan ni generan deuda, y la deuda que hubiera desaparece; se siguen
+  pudiendo editar y siguen contando para XP, estadísticas y Challenge. La app enseña la cuenta
+  del día de la firma (contactos, vídeos, XP). Sustituye al cierre del 25/12/2026, que
+  congelaba la cuenta y no dejaba editar los días posteriores. Sin programar: el título de esa
+  victoria y los retos de la parte dos.
+- **Rango B (corrección de Manuel, 26/12/2026):** es por completar el Challenge con al menos el
+  90 % de sus días. No sale al llegar a 27 días en verde: sale al terminar el Challenge, el
+  7 de marzo, y solo si se cumplió la regla. Igual que las gafas.
 - **Sin decidir:** el rango o título por superar el reto (rango S, título tipo «cold outreach
   conseguido» u otra cosa). Manuel dijo «ya hablaremos». Hoy la app da rango S al segundo
   cliente; es provisional. El premio material del segundo cliente sí está decidido (abajo).
@@ -62,17 +72,18 @@ se parezca más a la serie.
   animación ni caja.
 - **Premios especiales** (se enseñan al cumplirse su hito, no van en la caja diaria):
   primer cliente nuevo → un Kindle, de unos 450 € · segundo cliente nuevo → una Bambu Lab, de
-  unos 750 € (cierra la app y gana el juego; no puede ser menor que el del primer cliente) ·
+  unos 750 € (gana el juego de prospección; no puede ser menor que el del primer cliente) ·
   Challenge de 30 días **terminado** con la regla que ya existía (al menos el 90 % de los días) →
   unas Meta Ray-Ban o unas Meta Oakley, generación y modelo sin decidir. Corregido por Manuel
   el 26/12/2026: las gafas no se ganan al llegar a 27 días en verde, sino al terminar el
-  Challenge (7 mar) con esos 27. El rango B sigue saliendo al llegar a 27, como antes.
+  Challenge (7 mar) con esos 27.
 - **Segundo cliente dentro del Challenge (Manuel, 26/12/2026):** firmar el segundo cliente es
   pasarse el juego, pero si ocurre dentro del Challenge de 30 días × 12 h hay que terminar el
   Challenge igualmente para llevarse las gafas. Esos días ya no son de prospección: solo las
   horas necesarias de los clientes y el resto en vídeo IA, bootcamp y Skool, o lo que toque
-  entonces. Eso pide rehacer la app y se verá en su momento. Hoy la app no cuenta esos días:
-  avisa de que las gafas siguen en juego y deja el premio como pendiente.
+  entonces. Eso pide rehacer la app y se verá en su momento. Manuel pidió no cambiar ahora qué
+  cuenta como día cumplido del Challenge después de la firma: hoy un día en verde sigue
+  pidiendo los 100 contactos y el 80 % de los checks, así que sin prospectar no suma.
 - **Terminar los 100 días:** su premio está sin decidir y no está montado. Terminar los 100
   días no es ganar el juego, salvo que estén cerrados los 2 clientes nuevos.
 
@@ -92,8 +103,14 @@ Decisiones de implementación que tomó Claude y Manuel puede cambiar:
   fallos se ven en la penalización del día, no en el color.
 - Un dispositivo sin sesión y sin datos no se bloquea, para no castigar por datos que no tiene.
 - Hoy se ve un aviso con lo que tocaría mañana si el día cerrara tal como está.
-- Con deuda, el bloqueo del daily deja apuntar contactos y vídeos (si no, la deuda no se podría
-  pagar) y también respuestas y llamadas, que van en la misma tarjeta.
+- Con deuda y las penalizaciones ya marcadas, «en rojo» significa que toda la app cambia a
+  rojo y que ni el daily ni el premio de ese día cuentan. No hay nada que no se pueda pulsar,
+  porque la deuda se paga apuntando contactos y vídeos y el resto de checks tiene que poder
+  marcarse.
+- El XP de los checks marcados con deuda se suma al marcarlos, como siempre. «No cuenta» se ha
+  leído como: el día no queda completo y no hay premio. No se ha tocado el XP.
+- Tras la firma del segundo cliente el rango S sigue saliendo con la firma, y quitar un
+  cliente vuelve a activar penalizaciones y deuda.
 - Al mirar un día futuro, la deuda que se enseña es la que hoy sigue sin pagar, no una
   previsión de lo que faltará si hoy cierra mal.
 - La animación y la caja solo salen en el día de hoy. Un día pasado completo enseña «Premio del
@@ -107,8 +124,8 @@ Decisiones de implementación que tomó Claude y Manuel puede cambiar:
 - Los tres premios especiales se ven desde el principio en la pestaña Sistema, como pendientes
   o ganados. Al cumplirse el hito sale además un aviso a pantalla completa, una vez por
   dispositivo. Con la app bloqueada por penalizaciones, el aviso espera al desbloqueo.
-- Las gafas se entregan el 7 de marzo si ese día queda en verde, o el 8 si no, siempre con 27
-  días en verde o más. Día en verde: los contactos que tocaban (deuda incluida) y al menos el
+- Las gafas y el rango B se entregan el 7 de marzo si ese día queda en verde, o el 8 si no,
+  siempre con 27 días en verde o más. Día en verde: los contactos que tocaban (deuda incluida) y al menos el
   80 % de los checks.
 - Si el segundo cliente se firma antes del 6 de febrero, no está decidido si el Challenge se
   hace igualmente ni cómo se ganan las gafas: Manuel solo habló del caso de estar dentro.
@@ -161,6 +178,7 @@ Regla: los premios se deciden juntos antes de programarlos.
 - La pantalla de bloqueo y el check de pasos vistos en el iPhone (probados solo en el ordenador).
 - La animación de día finalizado, la caja y los avisos de premio especial vistos en el iPhone
   (probados solo en el ordenador, con fechas simuladas).
+- La app en rojo vista en el iPhone.
 - El bloqueo con sesión iniciada: espera a la primera descarga de datos antes de bloquear.
 
 ## Referencia

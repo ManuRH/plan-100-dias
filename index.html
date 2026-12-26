@@ -17,20 +17,25 @@
 <style>
 :root{
   --bg:#03060d; --panel:rgba(8,20,42,.82); --row:rgba(5,14,30,.7);
-  --line:#1f6fb8; --neon:#39b6ff; --neon2:#8fe0ff; --glow:rgba(57,182,255,.45);
+  --line:#1f6fb8; --neon:#39b6ff; --neon2:#8fe0ff; --glow:rgba(var(--nrgb),.45);
   --txt:#dcecff; --dim:#7b97b9; --ok:#35f2a3; --warn:#ffc94a; --bad:#ff3b5c; --ch:#b57bff;
   --fh:"Avenir Next Condensed","Roboto Condensed","Arial Narrow","Helvetica Neue",system-ui,sans-serif;
   --fm:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   --ease:cubic-bezier(.2,.8,.2,1);
+  --nrgb:57,182,255; --deep:30,110,210; --bar0:#1b78d6;
 }
+/* Sistema en rojo: quedan penalizaciones por cumplir o deuda de contactos o de vídeos por saldar */
+html.red{--bg:#0d0306; --panel:rgba(36,7,14,.86); --row:rgba(26,5,10,.7);
+  --line:#a8243c; --neon:#ff3b5c; --neon2:#ff9aa9; --glow:rgba(255,59,92,.45); --dim:#b08d95;
+  --nrgb:255,59,92; --deep:200,30,55; --bar0:#b3162f}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{color-scheme:dark;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;background:var(--bg)}
 body{margin:0;color:var(--txt);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100dvh;overscroll-behavior:none}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:
-  radial-gradient(1100px 520px at 50% -8%,rgba(30,110,210,.30),transparent 62%),
-  linear-gradient(rgba(57,182,255,.045) 1px,transparent 1px) 0 0/100% 28px,
-  linear-gradient(90deg,rgba(57,182,255,.045) 1px,transparent 1px) 0 0/28px 100%,
+  radial-gradient(1100px 520px at 50% -8%,rgba(var(--deep),.30),transparent 62%),
+  linear-gradient(rgba(var(--nrgb),.045) 1px,transparent 1px) 0 0/100% 28px,
+  linear-gradient(90deg,rgba(var(--nrgb),.045) 1px,transparent 1px) 0 0/28px 100%,
   var(--bg)}
 body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:0;margin:0}
@@ -44,16 +49,16 @@ b{font-weight:700}
 
 /* ---------- ventana del sistema ---------- */
 .win{position:relative;background:var(--panel);border:1px solid var(--line);padding:14px;margin-bottom:14px;
-  box-shadow:0 0 0 1px rgba(57,182,255,.10) inset,0 0 22px rgba(57,182,255,.16),0 0 70px rgba(20,90,180,.10) inset}
+  box-shadow:0 0 0 1px rgba(var(--nrgb),.10) inset,0 0 22px rgba(var(--nrgb),.16),0 0 70px rgba(var(--deep),.10) inset}
 .win::before,.win::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--neon2);filter:drop-shadow(0 0 4px var(--neon));pointer-events:none}
 .win::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
 .win::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
-.win-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid rgba(57,182,255,.25)}
+.win-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid rgba(var(--nrgb),.25)}
 .tag{font:700 12px/1.1 var(--fh);letter-spacing:.2em;color:var(--neon2);text-shadow:0 0 8px var(--glow);text-transform:uppercase;white-space:nowrap}
 .tag::before{content:"[ "}.tag::after{content:" ]"}
 .win-h .sub{font:600 12px/1.1 var(--fh);letter-spacing:.12em;color:var(--dim);text-transform:uppercase;text-align:right}
-.bar{height:8px;background:rgba(57,182,255,.12);border:1px solid rgba(57,182,255,.3);overflow:hidden}
-.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1b78d6,var(--neon2));box-shadow:0 0 10px var(--neon);transition:width .35s var(--ease)}
+.bar{height:8px;background:rgba(var(--nrgb),.12);border:1px solid rgba(var(--nrgb),.3);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bar0),var(--neon2));box-shadow:0 0 10px var(--neon);transition:width .35s var(--ease)}
 
 /* ---------- cabecera ---------- */
 .hdr-top{display:flex;align-items:center;gap:14px}
@@ -83,45 +88,45 @@ h1{font:700 21px/1 var(--fh);letter-spacing:.14em;margin:6px 0 0;text-shadow:0 0
 @keyframes pulse{50%{box-shadow:0 0 28px rgba(181,123,255,.6),0 0 24px rgba(181,123,255,.2) inset}}
 
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-.cli{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--neon);background:rgba(20,80,160,.22);box-shadow:0 0 16px rgba(57,182,255,.25) inset}
+.cli{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--neon);background:rgba(20,80,160,.22);box-shadow:0 0 16px rgba(var(--nrgb),.25) inset}
 .cli .lbl{font:700 12px/1.2 var(--fh);letter-spacing:.14em;text-transform:uppercase;color:var(--neon2)}
 .cli-ctl{display:flex;align-items:center;gap:8px}
 .cli-n{font:700 26px/1 var(--fm);min-width:76px;text-align:center;white-space:nowrap}
 .cli-n b{color:var(--ok);text-shadow:0 0 12px rgba(53,242,163,.6)}
-.sq{width:44px;height:44px;border:1px solid var(--neon);background:rgba(57,182,255,.10);font:700 22px/1 var(--fm);display:grid;place-items:center;padding:0;transition:transform .1s var(--ease),background .1s}
-.sq:active{transform:scale(.94);background:rgba(57,182,255,.3)}
+.sq{width:44px;height:44px;border:1px solid var(--neon);background:rgba(var(--nrgb),.10);font:700 22px/1 var(--fm);display:grid;place-items:center;padding:0;transition:transform .1s var(--ease),background .1s}
+.sq:active{transform:scale(.94);background:rgba(var(--nrgb),.3)}
 .sq.sm{width:40px;height:40px;font-size:20px}
-.tile{padding:9px 6px;border:1px solid rgba(57,182,255,.25);background:var(--row);text-align:center;min-width:0}
+.tile{padding:9px 6px;border:1px solid rgba(var(--nrgb),.25);background:var(--row);text-align:center;min-width:0}
 .tile b{display:block;font:700 19px/1.1 var(--fm);color:var(--neon2)}
 .tile span{display:block;font:600 10px/1.2 var(--fh);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-top:4px;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- navegación ---------- */
-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:#030812;border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(57,182,255,.18);
+nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:#030812;border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(var(--nrgb),.18);
   padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 nav button{background:none;border:0;border-top:2px solid transparent;padding:16px 2px 14px;font:700 12px/1 var(--fh);letter-spacing:.16em;color:var(--dim);text-transform:uppercase;transition:color .12s,background .12s}
-nav button:active{background:rgba(57,182,255,.12)}
-nav button.on{color:var(--neon2);border-top-color:var(--neon2);text-shadow:0 0 10px var(--glow);background:linear-gradient(rgba(57,182,255,.16),transparent)}
+nav button:active{background:rgba(var(--nrgb),.12)}
+nav button.on{color:var(--neon2);border-top-color:var(--neon2);text-shadow:0 0 10px var(--glow);background:linear-gradient(rgba(var(--nrgb),.16),transparent)}
 
 /* ---------- daily quest ---------- */
 .datebar{display:flex;gap:8px;margin-bottom:10px}
-.datebar input{flex:1;min-width:0;height:44px;background:var(--row);border:1px solid rgba(57,182,255,.4);padding:0 10px;text-align:center;font-family:var(--fm)}
-.btn{min-height:44px;padding:0 14px;border:1px solid var(--neon);background:rgba(57,182,255,.10);font:700 13px/1 var(--fh);letter-spacing:.12em;text-transform:uppercase;transition:transform .1s var(--ease),background .1s}
-.btn:active{transform:scale(.96);background:rgba(57,182,255,.3)}
-.btn.pri{background:linear-gradient(180deg,rgba(57,182,255,.42),rgba(27,120,214,.42));color:#fff;box-shadow:0 0 14px rgba(57,182,255,.4)}
+.datebar input{flex:1;min-width:0;height:44px;background:var(--row);border:1px solid rgba(var(--nrgb),.4);padding:0 10px;text-align:center;font-family:var(--fm)}
+.btn{min-height:44px;padding:0 14px;border:1px solid var(--neon);background:rgba(var(--nrgb),.10);font:700 13px/1 var(--fh);letter-spacing:.12em;text-transform:uppercase;transition:transform .1s var(--ease),background .1s}
+.btn:active{transform:scale(.96);background:rgba(var(--nrgb),.3)}
+.btn.pri{background:linear-gradient(180deg,rgba(var(--nrgb),.42),rgba(var(--deep),.42));color:#fff;box-shadow:0 0 14px rgba(var(--nrgb),.4)}
 .btn:disabled,.sq:disabled{opacity:.3;pointer-events:none}
-.alert{padding:9px 12px;margin-bottom:10px;border:1px solid var(--neon);background:rgba(57,182,255,.08);font-size:13px}
+.alert{padding:9px 12px;margin-bottom:10px;border:1px solid var(--neon);background:rgba(var(--nrgb),.08);font-size:13px}
 .alert b{font:700 12px var(--fh);letter-spacing:.16em;display:block;margin-bottom:2px}
 .alert.bad{border-color:var(--bad);background:rgba(255,59,92,.12);color:#ffd0d8;box-shadow:0 0 16px rgba(255,59,92,.3)}
 .alert.bad b{color:var(--bad)}
 .alert.ch{border-color:var(--ch);background:rgba(120,60,220,.14);color:#e2ccff}
 
-.q{border:1px solid rgba(57,182,255,.22);background:var(--row);margin-bottom:8px;transition:border-color .15s,background .15s}
+.q{border:1px solid rgba(var(--nrgb),.22);background:var(--row);margin-bottom:8px;transition:border-color .15s,background .15s}
 .q.done{border-color:rgba(53,242,163,.6);background:rgba(8,44,40,.5)}
 .q.off{opacity:.6}
 .q[inert]{opacity:.4}
 .q-head{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:9px 12px;background:none;border:0;text-align:left}
-button.q-head:active{background:rgba(57,182,255,.1)}
-.chk{flex:none;width:28px;height:28px;border:2px solid var(--neon);display:grid;place-items:center;box-shadow:0 0 8px rgba(57,182,255,.35) inset;transition:all .15s var(--ease)}
+button.q-head:active{background:rgba(var(--nrgb),.1)}
+.chk{flex:none;width:28px;height:28px;border:2px solid var(--neon);display:grid;place-items:center;box-shadow:0 0 8px rgba(var(--nrgb),.35) inset;transition:all .15s var(--ease)}
 .chk::after{content:"";width:13px;height:7px;border:3px solid transparent;border-top:0;border-right:0;transform:translateY(-2px) rotate(-45deg)}
 .q.done .chk{border-color:var(--ok);background:rgba(53,242,163,.16);box-shadow:0 0 12px rgba(53,242,163,.55)}
 .q.done .chk::after{border-color:var(--ok)}
@@ -131,10 +136,10 @@ button.q-head:active{background:rgba(57,182,255,.1)}
 .xp{flex:none;font:700 11px/1 var(--fm);color:var(--dim);border:1px solid currentColor;padding:4px 6px;white-space:nowrap}
 .q.done .xp{color:var(--ok);box-shadow:0 0 8px rgba(53,242,163,.35)}
 .q-extra{padding:0 12px 12px 52px}
-.q-main{border-color:var(--neon);box-shadow:0 0 18px rgba(57,182,255,.18) inset}
+.q-main{border-color:var(--neon);box-shadow:0 0 18px rgba(var(--nrgb),.18) inset}
 .q-main .q-extra{padding-left:12px}
 .counter{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:2px 0 8px}
-.counter input{width:150px;background:none;border:0;border-bottom:1px dashed rgba(57,182,255,.45);text-align:right;font:700 50px/1 var(--fm);color:var(--neon2);text-shadow:0 0 16px var(--glow);padding:0 2px;-moz-appearance:textfield;appearance:textfield}
+.counter input{width:150px;background:none;border:0;border-bottom:1px dashed rgba(var(--nrgb),.45);text-align:right;font:700 50px/1 var(--fm);color:var(--neon2);text-shadow:0 0 16px var(--glow);padding:0 2px;-moz-appearance:textfield;appearance:textfield}
 .q.done .counter input{color:var(--ok);text-shadow:0 0 16px rgba(53,242,163,.55)}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .counter span{font:700 22px/1 var(--fm);color:var(--dim)}
@@ -146,16 +151,16 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .field label,.flabel{display:block;font:600 11px/1.2 var(--fh);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:5px}
 .step{display:flex}
-.step input{flex:1;min-width:0;height:40px;text-align:center;background:rgba(0,0,0,.35);border:1px solid rgba(57,182,255,.4);border-left:0;border-right:0;font:700 18px var(--fm);-moz-appearance:textfield;appearance:textfield;padding:0}
+.step input{flex:1;min-width:0;height:40px;text-align:center;background:rgba(0,0,0,.35);border:1px solid rgba(var(--nrgb),.4);border-left:0;border-right:0;font:700 18px var(--fm);-moz-appearance:textfield;appearance:textfield;padding:0}
 .vid{display:flex;align-items:center;gap:10px}
 .vid .n{font:700 22px/1 var(--fm);min-width:64px;text-align:center}
-.txt,.pick{width:100%;height:44px;background:rgba(0,0,0,.35);border:1px solid rgba(57,182,255,.4);padding:0 10px}
+.txt,.pick{width:100%;height:44px;background:rgba(0,0,0,.35);border:1px solid rgba(var(--nrgb),.4);padding:0 10px}
 .pick{margin-bottom:8px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--neon2) 50%),linear-gradient(135deg,var(--neon2) 50%,transparent 50%);background-position:calc(100% - 18px) 19px,calc(100% - 12px) 19px;background-size:6px 6px;background-repeat:no-repeat;padding-right:34px}
 input:focus,select:focus{outline:none;border-color:var(--neon2);box-shadow:0 0 0 1px var(--neon2),0 0 12px var(--glow)}
 .counter input:focus{box-shadow:none;border-bottom-style:solid}
 button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
 .hint{font-size:12px;color:var(--warn);margin-top:6px}
-.q-foot{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(57,182,255,.25);font:600 12px/1.2 var(--fh);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.q-foot{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(var(--nrgb),.25);font:600 12px/1.2 var(--fh);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .q-foot b{font:700 16px var(--fm);color:var(--neon2);letter-spacing:0}
 
 /* ---------- stats del cazador y bosses ---------- */
@@ -189,7 +194,7 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
 .cell.st-ok{background:rgba(53,242,163,.22);border-color:var(--ok);color:#d6ffee;box-shadow:0 0 10px rgba(53,242,163,.3) inset}
 .cell.st-part{background:rgba(255,201,74,.18);border-color:var(--warn);color:#fff0c4}
 .cell.st-fail{background:rgba(255,59,92,.2);border-color:var(--bad);color:#ffd0d8}
-.cell.st-now{border-color:var(--neon2);color:var(--neon2);background:rgba(57,182,255,.14)}
+.cell.st-now{border-color:var(--neon2);color:var(--neon2);background:rgba(var(--nrgb),.14)}
 .cell.ch{outline:2px solid var(--ch);outline-offset:1px}
 .cell.today{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--neon2),0 0 16px var(--neon)}
 .cell.sel b{text-decoration:underline;text-underline-offset:3px}
@@ -201,8 +206,8 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
 
 /* ---------- estadísticas ---------- */
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
-.seg button{min-height:44px;padding:4px;border:1px solid rgba(57,182,255,.35);background:var(--row);font:700 11px/1.15 var(--fh);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
-.seg button.on{border-color:var(--neon2);color:#fff;background:rgba(57,182,255,.25);box-shadow:0 0 12px rgba(57,182,255,.35)}
+.seg button{min-height:44px;padding:4px;border:1px solid rgba(var(--nrgb),.35);background:var(--row);font:700 11px/1.15 var(--fh);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.seg button.on{border-color:var(--neon2);color:#fff;background:rgba(var(--nrgb),.25);box-shadow:0 0 12px rgba(var(--nrgb),.35)}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .hab{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:baseline;margin-bottom:11px}
 .hab:last-child{margin-bottom:0}
@@ -211,14 +216,14 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
 .hab .pc{font:700 15px var(--fm);color:var(--neon2)}
 .hab.low .pc{color:var(--bad)}.hab.low .bar>i{background:linear-gradient(90deg,#b3122f,var(--bad));box-shadow:0 0 10px var(--bad)}
 .fun{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:center;gap:4px}
-.fun .st{padding:10px 4px;border:1px solid rgba(57,182,255,.3);background:var(--row);text-align:center;min-width:0}
+.fun .st{padding:10px 4px;border:1px solid rgba(var(--nrgb),.3);background:var(--row);text-align:center;min-width:0}
 .fun .st b{display:block;font:700 18px/1.1 var(--fm);color:var(--neon2)}
 .fun .st span{display:block;font:600 10px/1.2 var(--fh);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-top:4px}
 .fun .ar{text-align:center;font:700 11px/1.2 var(--fm);color:var(--ok)}
 .fun .ar::after{content:"▸";display:block;color:var(--dim)}
 .note{font-size:12px;color:var(--dim);margin-top:10px}
 #chart svg{display:block;width:100%;height:auto}
-.ax{stroke:rgba(57,182,255,.4);stroke-width:1}
+.ax{stroke:rgba(var(--nrgb),.4);stroke-width:1}
 .goal{stroke:var(--ok);stroke-width:1;stroke-dasharray:4 4;opacity:.8}
 .lb{fill:var(--dim);font:10px var(--fm)}
 .b-ok{fill:var(--ok)}.b-bad{fill:var(--bad)}.b-part{fill:var(--warn)}
@@ -228,16 +233,16 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
 .weak{font-size:14px}.weak b{color:var(--bad)}
 
 /* ---------- sistema: rangos, hitos, backup ---------- */
-.rk{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid rgba(57,182,255,.14)}
+.rk{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid rgba(var(--nrgb),.14)}
 .rk:last-child{border-bottom:0;padding-bottom:0}
 .rk .l{flex:none;width:34px;height:34px;display:grid;place-items:center;border:2px solid currentColor;font:800 18px/1 var(--fh);opacity:.45}
 .rk.got .l{opacity:1;box-shadow:0 0 12px currentColor}
 .rk.cur .l{background:rgba(255,255,255,.08)}
 .rk .d{flex:1;min-width:0;font-size:14px;color:var(--txt)}.rk .d small{display:block;color:var(--dim);font:12px var(--fm);margin-top:2px}
 .rk .s{flex:none;font:700 11px var(--fh);letter-spacing:.12em;color:var(--dim)}.rk.got .s{color:var(--ok)}
-.hito{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 0;background:none;border:0;border-bottom:1px solid rgba(57,182,255,.14);text-align:left}
+.hito{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 0;background:none;border:0;border-bottom:1px solid rgba(var(--nrgb),.14);text-align:left}
 .hito:last-child{border-bottom:0}
-.hito:active{background:rgba(57,182,255,.08)}
+.hito:active{background:rgba(var(--nrgb),.08)}
 .hito .t{flex:1;font-size:14px;line-height:1.3}.hito .t small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
 .hito.done .chk{border-color:var(--ok);background:rgba(53,242,163,.16);box-shadow:0 0 12px rgba(53,242,163,.55)}
 .hito.done .chk::after{border-color:var(--ok)}
@@ -292,7 +297,7 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
 .q-prize .btn{display:block;width:100%;margin-top:8px;border-color:var(--warn);background:rgba(255,201,74,.2);color:#fff;box-shadow:0 0 14px rgba(255,201,74,.3)}
 /* ---------- día finalizado, caja del premio y premios especiales ---------- */
 #fx{position:fixed;inset:0;z-index:85;display:grid;place-items:center;overflow-y:auto;overscroll-behavior:contain;text-align:center;animation:fade .25s;
-  background:radial-gradient(700px 420px at 50% 44%,rgba(57,182,255,.28),transparent 68%),rgba(1,4,12,.95);
+  background:radial-gradient(700px 420px at 50% 44%,rgba(var(--nrgb),.28),transparent 68%),rgba(1,4,12,.95);
   padding:calc(env(safe-area-inset-top,0px) + 20px) calc(env(safe-area-inset-right,0px) + 20px) calc(env(safe-area-inset-bottom,0px) + 20px) calc(env(safe-area-inset-left,0px) + 20px)}
 #fx.gold{background:radial-gradient(700px 420px at 50% 44%,rgba(255,201,74,.22),transparent 68%),rgba(8,5,1,.96)}
 .fx-c{width:min(440px,100%)}
@@ -358,9 +363,9 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
 /* ---------- escritorio ---------- */
 @media (min-width:900px){
   .app{padding:24px 20px 40px}
-  nav{position:static;margin-bottom:14px;border:1px solid var(--line);box-shadow:0 0 18px rgba(57,182,255,.14);padding:0;background:var(--panel)}
+  nav{position:static;margin-bottom:14px;border:1px solid var(--line);box-shadow:0 0 18px rgba(var(--nrgb),.14);padding:0;background:var(--panel)}
   nav button{border-top:0;border-bottom:2px solid transparent;padding:15px 4px;font-size:13px}
-  nav button.on{border-bottom-color:var(--neon2);background:linear-gradient(transparent,rgba(57,182,255,.16))}
+  nav button.on{border-bottom-color:var(--neon2);background:linear-gradient(transparent,rgba(var(--nrgb),.16))}
   h1{font-size:26px}
   .win{padding:18px}
   .grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:14px;align-items:start}
@@ -381,10 +386,10 @@ button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
   .tile b{font-size:17px}
 }
 @media (hover:hover) and (pointer:fine){
-  .btn:hover,.sq:hover{background:rgba(57,182,255,.24)}
+  .btn:hover,.sq:hover{background:rgba(var(--nrgb),.24)}
   nav button:hover{color:var(--txt)}
   .cell:hover{filter:brightness(1.35)}
-  button.q-head:hover,.hito:hover{background:rgba(57,182,255,.07)}
+  button.q-head:hover,.hito:hover{background:rgba(var(--nrgb),.07)}
   .seg button:hover{color:var(--txt)}
   .chip:hover{background:rgba(255,59,92,.26)}
 }
@@ -636,7 +641,6 @@ let fxQ=[], fxCur=null, fxT=0, fxWait=false, fxW=0, prizeCache=null;
 let LA=null, fix=false, lockCache=null;   // último cálculo · modo «corregir un día cerrado» · HTML del bloqueo
 const D=()=>S.days[sel]||(S.days[sel]={});
 const shut=()=>!!(LA&&LA.inf[sel]&&LA.inf[sel].closed);   // día posterior al cierre del reto: no se edita
-const gated=()=>!!(LA&&LA.inf[sel]&&LA.inf[sel].gate);    // con deuda sin pagar solo se apuntan contactos y vídeos
 function bookFor(k){for(let i=IDX[k];i>=0;i--){const d=S.days[DAYS[i]];if(d&&d.book!==undefined)return d.book}return 0}
 
 /* ============ SINCRONIZACIÓN (Supabase, opcional) ============
@@ -808,8 +812,9 @@ function cfWeek(k){                     // sesiones de CrossFit de la semana de 
 /* dc, dv = deuda de contactos y de vídeos con la que empieza el día. Lo hecho paga primero la deuda
    más antigua y después lo del día, así que el día se cumple al llegar a deuda + meta.
    won = el 2.º cliente ya está firmado: el día no puede fallar ni genera deuda.
-   closed = día posterior a esa firma: el reto terminó, el día no cuenta ni se edita.
-   gate = queda deuda sin pagar ese día: hasta saldarla solo se pueden apuntar contactos y vídeos.
+   closed = ya no se usa (26/12/2026: la app no se cierra al firmar el 2.º cliente); se conserva por si vuelve el cierre.
+   gate = queda deuda sin pagar ese día: el Sistema sigue en rojo y ni el daily ni el premio cuentan hasta saldarla.
+          El resto de objetivos sí se pueden marcar, y el que se marca no tiene penalización.
    prize = premio del día: todos los objetivos que aplican cumplidos (con deuda no puede darse). */
 function info(k,t,dc,dv,won,closed){
   const d=closed?{}:S.days[k]||{}, free=isFree(k), goal=vGoal(k);
@@ -845,24 +850,27 @@ function rankReqs(A){return [
   ['E','Inicio del Sistema',true,''],
   ['D','≥ 1.000 contactos acumulados',A.c>=1000,fmt(Math.min(A.c,1000))+' / 1.000'],
   ['C','Cliente nuevo #1 cerrado',A.clients>=1,Math.min(A.clients,1)+' / 1'],
-  ['B','Challenge 30 días completado (≥ 90 %)',A.chDone>=CH_WIN,A.chDone+' / '+CH_WIN+' días'],
+  ['B','Challenge 30 días terminado (≥ 90 % de sus días)',A.chPrize,A.chDone+' / '+CH_WIN+' días'+(A.chDone>=CH_WIN&&!A.chPrize?' · se confirma al terminar, el 7 mar':'')],
   ['A','Cliente nuevo #2 cerrado',A.clients>=2,Math.min(A.clients,2)+' / 2'],
   ['S','Reto superado · 2 clientes nuevos dentro de los 100 días',A.clients>=2,Math.min(A.clients,2)+' / 2 clientes']
 ]}
 function agg(){
-  const t=today(), W=S.clients.length>1?S.clients.slice().sort()[1]:null;   // W = día en que se firmó el 2.º cliente: el reto termina ahí
+  const t=today(), W=S.clients.length>1?S.clients.slice().sort()[1]:null;   // W = día en que se firmó el 2.º cliente: el juego de prospección termina ahí, la app sigue abierta
   const A={today:t,won:W,xp:0,st:{ventas:0,creacion:0,cuerpo:0,mente:0},c:0,r:0,l:0,v:0,d100:0,chDone:0,fails:[],inf:{},cnt:{ok:0,part:0,fail:0},pend:[]};
   let dc=0,dv=0,sc=null,sv=null;
   for(const k of DAYS){
     const won=!!W&&k>=W; if(won)dc=dv=0;
-    const i=info(k,t,dc,dv,won,won&&k>W); A.inf[k]=i; A.xp+=i.xp; for(const s in A.st)A.st[s]+=i.st[s];
+    // la app no se cierra al 2.º cliente: los días siguientes se editan y cuentan, pero no fallan
+    const i=info(k,t,dc,dv,won); A.inf[k]=i; A.xp+=i.xp; for(const s in A.st)A.st[s]+=i.st[s];
     A.c+=i.c;A.r+=i.r;A.l+=i.l;A.v+=i.v; if(i.ck.contacts)A.d100++; if(inCh(k)&&i.green)A.chDone++;
     if(i.status==='fail')A.fails.push(k); if(A.cnt[i.status]!==undefined)A.cnt[i.status]++;
+    if(k===W)A.snap={c:A.c,v:A.v,xp:A.xp};   // la cuenta del día de la firma
     if(k===t){sc=dc;sv=dv;dc=Math.max(0,dc-i.c);dv=Math.max(0,dv-i.v)}   // los días futuros solo arrastran la deuda que hoy sigue sin pagar
     if(won)continue;
     if(pd(k).getDay()===0){             // la cuota de CrossFit se cierra el domingo
       const w=cfWeek(k);
-      if(w.quota&&w.n<CF_MIN)i.pen.push(['x',PEN.x,'CrossFit · '+w.n+' de '+CF_MIN+' sesiones esta semana']);
+      if(w.quota&&w.n<CF_MIN){i.pen.push(['x',PEN.x,'CrossFit · '+w.n+' de '+CF_MIN+' sesiones esta semana']);
+        i.cfShort=w.n; i.prize=false}   // semana sin la cuota: ese domingo no hay premio diario, aunque el resto esté hecho
     }
     if(k<t){                            // día cerrado: lo que faltó pasa a deuda y sus penalizaciones quedan pendientes
       dc=i.oweC; dv=i.oweV;
@@ -874,13 +882,11 @@ function agg(){
   A.debtC=sc===null?dc:sc; A.debtV=sv===null?dv:sv;   // deuda con la que empieza hoy
   A.oweC=dc; A.oweV=dv;                 // lo que queda después de lo hecho hoy
   A.clients=S.clients.length;
-  const e=W&&W<t?W:t;                   // la cuenta se cierra el día de la firma
-  A.dayN=e<START?0:e>END?100:diff(START,e)+1; A.ref=e;
+  A.dayN=t<START?0:t>END?100:diff(START,t)+1; A.ref=t;
+  A.gateT=!!(A.inf[t]&&A.inf[t].gate);  // hoy queda deuda por saldar
   A.lv=level(A.xp);
   // Las gafas no se ganan al llegar a 27 días en verde, sino al terminar el Challenge (7 mar) con esos 27.
   A.chPrize=A.chDone>=CH_WIN&&(t>CH_END||t===CH_END&&A.inf[CH_END].green);
-  // Reto superado dentro del Challenge sin los 27 días: hay que terminarlo igualmente, pero esta app ya no cuenta esos días.
-  A.chOut=!!W&&W>=CH_START&&W<=CH_END&&A.chDone<CH_WIN;
   A.rank='E'; for(const q of rankReqs(A))if(q[2])A.rank=q[0];
   return A;
 }
@@ -896,7 +902,7 @@ function updHeader(A){
   if(A.today<START){const n=diff(A.today,START);sub='Pre-temporada · empieza en '+n+(n===1?' día':' días')}
   else if(A.today>END)sub='100 días · reto no superado';   // sin los 2 clientes, acabar los 100 días no es ganar
   else sub=A.dayN===100?'Último día':'Quedan '+(100-A.dayN)+' días';
-  if(A.won&&A.won<=A.today)sub='Reto superado · día '+A.dayN;
+  if(A.won&&A.won<=A.today)sub=A.today>END?'Reto superado':'Reto superado · '+sub;
   $('daySub').textContent=sub.toUpperCase();
   const debt=[]; if(A.oweC)debt.push(fmt(A.oweC)+(A.oweC===1?' contacto':' contactos')); if(A.oweV)debt.push(A.oweV+(A.oweV===1?' vídeo':' vídeos'));
   $('debtBanner').hidden=!debt.length; $('debtN').innerHTML=debt.join('<br>');
@@ -916,17 +922,18 @@ function updQuest(A){
   $('bPrev').disabled=sel<=START; $('bNext').disabled=sel>=END;
   let al='';
   if(fix)al+='<div class="alert bad"><b>CORRIGIENDO UN DÍA CERRADO</b>Apunta solo lo que hiciste de verdad ese día y no registraste.<button class="btn" data-act="unfix">Volver a la penalización</button></div>';
-  if(i.won)al+='<div class="alert won"><b>RETO SUPERADO'+(IDX[A.won]!==undefined?' · DÍA '+(IDX[A.won]+1)+' DE 100':'')+'</b>2.º cliente firmado el '+dlabel(A.won)+'. El reto termina ese día y la cuenta queda cerrada: '
-    +fmt(A.c)+' contactos · '+fmt(A.v)+(A.v===1?' vídeo · ':' vídeos · ')+fmt(A.xp)+' XP · nivel '+A.lv.L+'.<br>Premio: '+spLc('c2')+', '+spOf('c2')[3]+'.'+(A.chOut?'<br>Las gafas siguen en juego: hay que terminar el Challenge, hasta el 7 mar. Esta app ya no cuenta esos días.':'')+(i.closed?'<br>Este día es posterior al cierre: no cuenta y no se puede editar.':'')+'</div>';
+  if(i.won)al+='<div class="alert won"><b>RETO SUPERADO'+(IDX[A.won]!==undefined?' · DÍA '+(IDX[A.won]+1)+' DE 100':'')+'</b>2.º cliente firmado el '+dlabel(A.won)+'. El juego de prospección del 100x100 termina ese día: desde entonces los días no fallan ni generan deuda. La app sigue abierta.'
+    +(A.snap?'<br>Cuenta al firmar: '+fmt(A.snap.c)+' contactos · '+fmt(A.snap.v)+(A.snap.v===1?' vídeo · ':' vídeos · ')+fmt(A.snap.xp)+' XP.':'')+'<br>Premio: '+spLc('c2')+', '+spOf('c2')[3]+'.'
+    +(!A.chPrize&&A.today<=CH_END?'<br>Las gafas siguen en juego: hay que terminar el Challenge, el 7 mar, con '+CH_WIN+' días en verde o más. Un día en verde sigue pidiendo los 100 contactos y el 80 % de los checks.':'')+'</div>';
   else if(i.items.length)al+='<div class="alert bad"><b>'+(i.items.every(x=>x.done)?'PENALIZACIÓN CUMPLIDA':'PENALIZACIÓN PENDIENTE')+'</b>'+i.items.map(x=>x.what).join(' · ')
     +(i.oweC||i.oweV?'<br>Lo que faltó ese día pasó a deuda.':'')+'</div>';
   else if(A.today<START)al+='<div class="alert"><b>PRE-TEMPORADA</b>El Sistema se activa el 2 de enero. Completa los hitos previos en la pestaña Sistema.</div>';
   else if(sel>A.today&&!i.closed)al+='<div class="alert"><b>DÍA FUTURO</b>Todavía no ha llegado. Puedes editarlo igualmente.</div>';
   if(i.gate){const nd=[]; if(i.needC)nd.push(fmt(i.needC)+(i.needC===1?' contacto':' contactos')); if(i.needV)nd.push(i.needV+(i.needV===1?' vídeo':' vídeos'));
-    al+='<div class="alert bad"><b>DEUDA PRIMERO</b>'+(nd.length===1&&(i.needC===1||i.needV===1)?'Falta ':'Faltan ')+nd.join(' y ')+' de deuda. Hasta saldarla no se abre el resto del daily de este día. Lo que apuntes paga primero la deuda más antigua.</div>'}
+    al+='<div class="alert bad"><b>DEUDA PRIMERO</b>'+(nd.length===1&&(i.needC===1||i.needV===1)?'Falta ':'Faltan ')+nd.join(' y ')+' de deuda. El Sistema sigue en rojo hasta saldarla y, mientras tanto, el daily y el premio de este día no cuentan. El resto de objetivos se puede marcar. Lo que apuntes paga primero la deuda más antigua.</div>'}
   if(inCh(sel)&&!i.closed)al+='<div class="alert ch"><b>CHALLENGE 30 DÍAS · DÍA '+(diff(CH_START,sel)+1)+' / 30</b>12 h/día · 0 días libres</div>';
   if(al!==alertCache){$('qAlert').innerHTML=al;alertCache=al}
-  document.querySelectorAll('#tab-quest .q').forEach(q=>{q.inert=i.closed||i.gate&&q.id!=='q-contacts'&&q.id!=='q-video'});
+  document.querySelectorAll('#tab-quest .q').forEach(q=>{q.inert=i.closed});
   // contactos
   setVal($('cInp'),i.c); $('cBar').style.width=Math.min(100,i.c/i.tc*100)+'%';
   $('cGoal').textContent='/ '+i.tc; $('bC100').textContent='Completar '+i.tc;
@@ -957,7 +964,7 @@ function updQuest(A){
   h.textContent=i.d.rd&&!hasIdea?'Falta la idea aplicada para sumar los +10 XP.':'Marca la hora de lectura para sumar los +10 XP.';
   $('qDone').textContent=i.done+'/'+i.total; $('qXp').textContent=i.xp;
   const pz=$('qPrize'), isT=sel===A.today; pz.hidden=i.closed; pz.className='q-prize'+(i.prize?' got':'');
-  const ph=!i.prize?'<b>Premio del día · no · '+(i.gate?'queda deuda':i.total-i.done===1?'falta 1 objetivo':'faltan '+(i.total-i.done)+' objetivos')+'</b>'
+  const ph=!i.prize?'<b>Premio del día · no · '+(i.gate?'queda deuda':i.cfShort!==undefined&&i.done===i.total?'la semana cierra con '+i.cfShort+' de '+CF_MIN+' sesiones de CrossFit':i.total-i.done===1?'falta 1 objetivo':'faltan '+(i.total-i.done)+' objetivos')+'</b>'
       +(isT?'<small>Sin el daily completo y sin deuda no hay caja. El capítulo de la cena sí; después no se sigue.</small>':'')
     :isT&&FX.box!==sel?'<b>Día finalizado · recompensa disponible</b><button class="btn" data-act="box">Abrir la caja</button>'
     :'<b>Premio del día · ganado</b><small>'+SERIES[0]+'. '+SERIES[1]+' '+SERIES[2]+'</small>';
@@ -972,6 +979,8 @@ function renderLock(A){
   if(fix&&(sel>=A.today||!A.pend.length))fix=false;
   const on=A.pend.length>0&&!fix&&!syFirst&&!(SYNC_ON&&!AU&&!Object.keys(S.days).length);   // un dispositivo vacío y sin sesión no bloquea
   const el=$('lock');
+  A.red=!syFirst&&!(SYNC_ON&&!AU&&!Object.keys(S.days).length)&&(A.pend.length>0||A.gateT);   // rojo hasta cumplir penalizaciones y saldar la deuda
+  document.documentElement.classList.toggle('red',A.red);
   $('app').inert=on; document.documentElement.style.overflow=on?'hidden':'';
   if(!on){if(!el.hidden){el.hidden=true;el.innerHTML='';lockCache=null}return}
   const n=A.pend.reduce((s,p)=>s+p.items.filter(x=>!x.done).length,0);
@@ -983,7 +992,7 @@ function renderLock(A){
     h+='</div>';
   }
   const debt=[]; if(A.debtC)debt.push(fmt(A.debtC)+(A.debtC===1?' contacto':' contactos')); if(A.debtV)debt.push(A.debtV+(A.debtV===1?' vídeo':' vídeos'));
-  if(debt.length)h+='<div class="lk-debt"><b>Deuda pendiente</b>'+debt.join(' y ')+'. Cumplir la penalización no la borra. Después toca la deuda: hasta hacer esos contactos y esos vídeos no se abre el resto del daily de hoy.</div>';
+  if(debt.length)h+='<div class="lk-debt"><b>Deuda pendiente</b>'+debt.join(' y ')+'. Cumplir la penalización no la borra. Después toca la deuda: el Sistema sigue en rojo hasta hacer esos contactos y esos vídeos.</div>';
   h+='<div class="note">«Corregir día» es solo para apuntar algo que hiciste y no registraste.</div></div></div>';
   if(h!==lockCache){el.innerHTML=h;lockCache=h}
   if(el.hidden){el.hidden=false;el.scrollTop=0}
@@ -1001,9 +1010,11 @@ function bosses(A){
   b.push(c2?{n:'Cliente #2',dead:1,hp:0,t:'DERROTADO',s:'Cerrado el '+dlabel(c2)+' · premio: '+spLc('c2')}
         :!c1?{n:'Cliente #2',lock:1,hp:100,t:'BLOQUEADO',s:'Aparece al derrotar a Cliente #1'}
            :{n:'Cliente #2',hp:hp(calls2),t:'HP '+hp(calls2)+'%',s:'Cada llamada agendada quita un 10 % · el golpe final es el cierre'});
-  const won=A.chDone>=CH_WIN, over=A.today>CH_END, pre=A.today<CH_START;
+  const won=A.chPrize, hit=A.chDone>=CH_WIN, over=A.today>CH_END, pre=A.today<CH_START;
   b.push({n:'Challenge 30 días',ch:1,dead:won,lock:pre&&!A.chDone,hp:(30-A.chDone)/30*100,t:A.chDone+' / 30',
-    s:won?'DERROTADO · rango B desbloqueado · '+(A.chPrize?'premio: '+spLc('ch'):'las gafas se ganan al terminarlo, el 7 mar'):over?'Ventana cerrada · se necesitaban '+CH_WIN+' días':pre?'Aparece el 6 feb · se derrota con '+CH_WIN+' días en verde':'Día en verde = 100 contactos + ≥ 80 % de checks · se derrota con '+CH_WIN});
+    s:won?'DERROTADO · rango B desbloqueado · premio: '+spLc('ch'):over?'Ventana cerrada · se necesitaban '+CH_WIN+' días'
+      :hit?CH_WIN+' días en verde conseguidos · el rango B y las gafas llegan al terminarlo, el 7 mar'
+      :pre?'Aparece el 6 feb · se derrota al terminarlo con '+CH_WIN+' días en verde o más':'Día en verde = 100 contactos + ≥ 80 % de checks · se derrota al terminarlo con '+CH_WIN+' o más'});
   return b;
 }
 function renderSide(A){
@@ -1101,7 +1112,7 @@ function renderSys(A){
   h+='<div class="note">El rango es el del hito más alto conseguido. Sube con resultados reales, no con XP.</div></div>';
   const sg=spGot(A);
   h+='<div class="win"><div class="win-h"><span class="tag">Premios especiales</span><span class="sub">'+SPECIAL.filter(p=>sg[p[0]]).length+' / '+SPECIAL.length+'</span></div>';
-  SPECIAL.forEach((p,n)=>{h+='<div class="rk pz'+(sg[p[0]]?' got':'')+'"><div class="l">'+(n+1)+'</div><div class="d">'+p[2]+'<small>'+p[1]+' · '+p[3]+(p[0]!=='ch'||sg.ch?'':A.chOut?' · reto ya superado: hay que terminarlo igualmente y esta app ya no lo cuenta':A.chDone>=CH_WIN?' · '+A.chDone+' días en verde: se entrega al terminar, el 7 mar':'')+'</small></div><div class="s">'+(sg[p[0]]?'GANADO':'PENDIENTE')+'</div></div>'});
+  SPECIAL.forEach((p,n)=>{h+='<div class="rk pz'+(sg[p[0]]?' got':'')+'"><div class="l">'+(n+1)+'</div><div class="d">'+p[2]+'<small>'+p[1]+' · '+p[3]+(p[0]!=='ch'||sg.ch?'':A.chDone>=CH_WIN?' · '+A.chDone+' días en verde: se entrega al terminar, el 7 mar':'')+'</small></div><div class="s">'+(sg[p[0]]?'GANADO':'PENDIENTE')+'</div></div>'});
   h+='<div class="note">Se ganan al cumplir su hito y no entran en la caja diaria. El premio de terminar los 100 días está sin decidir.</div></div></div>';
   const nd=HITOS.filter(x=>S.hitos[x[0]]).length;
   h+='<div><div class="win"><div class="win-h"><span class="tag">Hitos puntuales</span><span class="sub">'+nd+' / '+HITOS.length+'</span></div>';
@@ -1143,7 +1154,7 @@ function fxDraw(){
   const card=(tag,sub,title,body)=>'<div class="win mwin gold"><div class="win-h"><span class="tag">'+tag+'</span><span class="sub">'+sub+'</span></div><h2>'+title+'</h2><div class="mbody">'+body+'</div><div class="mbtns"><button class="btn pri" data-fx="close">Aceptar</button></div></div>';
   let h;
   if(s.type==='sp'){const p=spOf(s.code);
-    h=card('Premio especial','Hito cumplido',p[2],p[1]+' · '+p[3]+'.'+(s.code==='c2'?'<br>Reto superado: el juego está ganado y la cuenta queda cerrada hoy.':''))}
+    h=card('Premio especial','Hito cumplido',p[2],p[1]+' · '+p[3]+'.'+(s.code==='c2'?'<br>Juego de prospección del 100x100 superado. Desde hoy los días no fallan ni generan deuda. La app sigue abierta.':''))}
   else if(s.stage==='win'){const f=LA.inf[s.k];
     h='<div class="fx-c"><div class="fx-k">Daily Quest completada</div><div class="fx-line"></div><div class="fx-t">Día finalizado</div><div class="fx-line"></div>'
       +'<div class="fx-s">Día '+(IDX[s.k]+1)+' · '+f.done+'/'+f.total+' objetivos · +'+f.xp+' XP · sin deuda</div></div>';
@@ -1176,13 +1187,13 @@ function specials(A){                    // anuncia cada premio especial una vez
   if(ch||FX.sp.length!==n)fxSave();
 }
 function detect(A){
-  const f=A.inf[sel], cur={L:A.lv.L,rank:RANKS.indexOf(A.rank),sel,all:f.prize,cl:A.clients,ch:A.chDone>=CH_WIN};
+  const f=A.inf[sel], cur={L:A.lv.L,rank:RANKS.indexOf(A.rank),sel,all:f.prize,cl:A.clients,ch:A.chPrize};
   const box=sel===A.today&&f.prize&&FX.box!==sel;   // día de hoy completo, sin deuda y con la caja sin abrir
   if(prev){
     if(cur.sel===prev.sel&&cur.all&&!prev.all){if(box)fxWait=true;else notify('Daily Quest completada','Día '+(IDX[sel]+1)+' · +'+f.xp+' XP')}
     if(cur.L>prev.L)notify('Level up','Has alcanzado el nivel '+cur.L);
     if(cur.cl>prev.cl&&cur.cl<=2)notify('Boss derrotado','Cliente #'+cur.cl+' cerrado');
-    if(cur.cl>=2&&prev.cl<2)notify('Reto superado','2.º cliente firmado · la cuenta queda cerrada hoy');
+    if(cur.cl>=2&&prev.cl<2)notify('Reto superado','2.º cliente firmado · desde hoy los días no fallan');
     if(cur.ch&&!prev.ch)notify('Boss derrotado','Challenge 30 días completado');
     if(cur.rank>prev.rank)notify('Rango ascendido','Ahora eres cazador de rango '+A.rank);
   }
@@ -1264,13 +1275,13 @@ document.addEventListener('click',async e=>{
     const [k,code]=ds.pen.split('|'); if(IDX[k]===undefined||!PEN[code]&&code!=='v')return;
     const d=S.days[k]||(S.days[k]={}), had=(d.pn||'').includes(code);
     d.pn=had?d.pn.replace(code,''):(d.pn||'')+code; if(!d.pn)delete d.pn;
-    save(); if(!refresh().pend.length)notify('Penalización cumplida','El Sistema queda desbloqueado');
+    save(); const R=refresh(); if(!R.pend.length)notify('Penalización cumplida',R.red?'Queda la deuda: el Sistema sigue en rojo':'El Sistema queda desbloqueado');
     return;
   }
   if(ds.fix){fix=true;go(ds.fix,true);return}
   if(ds.period){period=ds.period;refresh();return}
   if(ds.hito){if(S.hitos[ds.hito])delete S.hitos[ds.hito];else S.hitos[ds.hito]=1;commit();return}
-  if((ds.add||ds.step||ds.tg||ds.act==='c100'||ds.act==='vtg')&&shut()||ds.tg&&gated())return;
+  if((ds.add||ds.step||ds.tg||ds.act==='c100'||ds.act==='vtg')&&shut())return;
   if(ds.add){const d=D();d.c=num((d.c||0)+ +ds.add);commit();return}
   if(ds.step){const d=D();d[ds.step]=num((d[ds.step]||0)+ +ds.d);commit();return}
   if(ds.tg){const d=D();d[ds.tg]=!d[ds.tg];if(ds.tg==='rd'&&d.rd)d.book=bookFor(sel);commit();return}
@@ -1294,7 +1305,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('input',e=>{
   const t=e.target;
-  if(/^(cInp|rInp|lInp|idea)$/.test(t.id)&&shut()||t.id==='idea'&&gated())return;
+  if(/^(cInp|rInp|lInp|idea)$/.test(t.id)&&shut())return;
   if(t.id==='cInp'){D().c=num(t.value);commit()}
   else if(t.id==='rInp'){D().r=num(t.value);commit()}
   else if(t.id==='lInp'){D().l=num(t.value);commit()}
@@ -1311,7 +1322,7 @@ function dayTick(){                     // cambio de día con la app abierta: el
 setInterval(()=>{if(document.hidden)return;if(dayTick())refresh();if(AU)syncNow()},30000);
 document.addEventListener('change',e=>{
   const t=e.target;
-  if(t.id==='book'){if(shut()||gated())return;D().book=+t.value;commit()}
+  if(t.id==='book'){if(shut())return;D().book=+t.value;commit()}
   else if(t.id==='dateInp'){go(isDate(t.value)?clampDay(t.value):sel)}
   else if(t.id==='impFile'&&t.files[0])importFile(t.files[0]);
 });
