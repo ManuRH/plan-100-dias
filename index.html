@@ -581,7 +581,7 @@ const SPECIAL=[
   ['c1','Primer cliente nuevo','Un Kindle','de unos 450 €'],
   ['c2','Segundo cliente nuevo · juego de prospección superado','Una Bambu Lab','de unos 750 €'],
   ['ch','Challenge completado · los 30 días con 12 horas','Unas Meta Ray-Ban o unas Meta Oakley','generación y modelo por decidir'],
-  ['end','Completar el 100x100 el 11 abr, sin deuda de contactos','Una experiencia de vueltas con un superdeportivo en un circuito','coche, circuito y vueltas por decidir']
+  ['end','Completar el 100x100 el 11 abr · los 100 contactos cada uno de los 100 días','Una experiencia de vueltas con un superdeportivo en un circuito','coche, circuito y vueltas por decidir']
 ];
 const spOf=c=>SPECIAL.find(p=>p[0]===c);
 const spLc=c=>{const t=spOf(c)[2];return t[0].toLowerCase()+t.slice(1)};   // «un Kindle», para mitad de frase
@@ -902,12 +902,11 @@ function agg(){
   A.lv=level(A.xp);
   // El Challenge solo se completa con los 30 días de 12 horas, marcados uno a uno. Ya no vale el 90 %.
   A.chLost=lost; A.chPrize=!lost&&A.chDone===CH_DAYS;
-  // Premio del día 100: completar el 100x100, es decir, llegar al 11 abr sin haber firmado antes el 2.º cliente
-  // y sin deuda de contactos (los del 11 abr incluidos). La deuda de vídeos y las penalizaciones no lo quitan.
-  A.x100=!(W&&W<=END)&&t>=END&&A.inf[END].ck.contacts===true;
-  // «Centurión de los 100»: los 100 contactos hechos cada uno de los 100 días. No exige el resto del daily.
-  // Si el 2.º cliente firma antes del 11 abr no se da: los 100 días de 100 contactos no se han hecho.
-  A.cent=!(W&&W<=END)&&t>=END&&A.d100===DAYS.length;   // nunca antes del 11 abr, aunque haya días apuntados por adelantado
+  // Completar el 100x100: los 100 contactos hechos cada uno de los 100 días, sin haber firmado antes el 2.º cliente.
+  // Un día fallado no se arregla pagando después esos contactos, aunque el 11 abr no quede deuda.
+  // Nunca antes del 11 abr, aunque haya días apuntados por adelantado. No exige el resto del daily.
+  A.cent=!(W&&W<=END)&&t>=END&&A.d100===DAYS.length;   // «Centurión de los 100»
+  A.x100=A.cent;                                       // premio del día 100: pide exactamente lo mismo
   A.rank='E'; for(const q of rankReqs(A))if(q[2])A.rank=q[0];
   return A;
 }

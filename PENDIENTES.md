@@ -56,8 +56,10 @@ todas las versiones anteriores; lo que cambió por el camino está en «Historia
 - Segundo cliente nuevo → una Bambu Lab, de unos 750 €. Termina el juego de prospección. No
   cierra la app. No puede ser menor que el del primer cliente.
 - Challenge completado → unas Meta Ray-Ban o unas Meta Oakley. Generación y modelo sin decidir.
-- Completar el 100x100 el 11 de abril, sin deuda de contactos → una experiencia de vueltas con
-  un superdeportivo en un circuito. Coche, circuito y vueltas sin decidir. No es ganar el juego. Si el segundo
+- Completar el 100x100 el 11 de abril → una experiencia de vueltas con un superdeportivo en
+  un circuito. Completar el 100x100 es hacer los 100 contactos cada día durante los 100 días:
+  un día fallado lo pierde, aunque esos contactos se paguen después y el 11 de abril no quede
+  deuda. Pide lo mismo que «Centurión de los 100». Coche, circuito y vueltas sin decidir. No es ganar el juego. Si el segundo
   cliente firma antes del 11 de abril, este premio no se suma a la Bambu Lab.
 
 ### Challenge
@@ -106,13 +108,10 @@ Decisiones de implementación que tomó Claude y Manuel puede cambiar:
 - **«Centurión» (confirmado por Manuel el 26/12):** hace falta hacer los 100 contactos cada
   día. Un día fallado y pagado al día siguiente con 200 no cuenta. Tampoco se da antes del 11
   de abril, aunque haya días apuntados por adelantado.
-- **Premio del día 100 (respuesta de Manuel del 26/12):** es por completar el 100x100; con
-  deuda de contactos el 11 de abril no hay premio. Montado así: sin segundo cliente antes del
-  11 de abril y sin deuda de contactos ese día, los 100 del propio día incluidos. La deuda de
-  vídeos y las penalizaciones pendientes ya no lo quitan.
-- **Premio y «Centurión» no piden lo mismo:** un día fallado y pagado después deja el premio
-  en pie y quita el título. **Pendiente de que Manuel confirme que lo quiere así** y no el
-  premio con la misma exigencia que el título.
+- **Premio del día 100 (corregido por Manuel el 26/12):** pide lo mismo que «Centurión»: los
+  100 contactos cada uno de los 100 días y sin segundo cliente antes del 11 de abril. No se
+  da solo porque el 11 de abril no quede deuda de contactos. La deuda de vídeos y las
+  penalizaciones pendientes no lo quitan.
 - **Deuda de contactos al firmar el segundo cliente (confirmado por Manuel el 26/12):** se
   borra. Las penalizaciones físicas ya generadas se siguen debiendo.
 - **«Forjador de SEO»:** tiene su propia marca en la ventana de títulos, «Curso de SEO
@@ -163,6 +162,8 @@ Historial de cambios de criterio (para no volver a montar algo ya descartado):
 - Vídeo con cuota de 2: 100 sentadillas fijas → 100 por cada vídeo que falte (26/12).
 - Días tras la firma: no fallaban fuera del Challenge → fallan siempre, salvo contactos (26/12).
 - «Centurión»: sin deuda ni penalizaciones el 11 abr → 100 contactos cada día (26/12).
+- Premio del día 100: sin deuda ni penalizaciones el 11 abr → sin deuda de contactos el 11 abr
+  → 100 contactos cada día, igual que «Centurión» (26/12).
 - «Forjador de SEO»: hito del evento presencial → marca propia de curso y ejercicios (26/12).
 - Challenge: una marca → dos marcas, «hechas» y «no cumplí» definitiva (26/12).
 
@@ -177,7 +178,6 @@ Regla: los premios se deciden juntos antes de programarlos.
 - **Niveles de «Forjador de SEO».**
 - **Retos de la parte dos** y cómo registrar las 12 horas después de la firma, aparte de la
   marca. Sin programar.
-- La decisión marcada arriba como pendiente de confirmar.
 
 ## Pendiente, mecánicas de la serie sin montar
 
